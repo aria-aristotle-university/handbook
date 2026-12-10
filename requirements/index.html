@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Αρχικές απαιτήσεις ρομπότ LRC 2027 · ARIA</title>
+<meta name="description" content="Προδιαγραφές ενός τετράποδου ρομπότ με βραχίονα για τα Legged Robot Challenges: διαστάσεις, βάρος, ροπές, βαθμοί ελευθερίας, βραχίονας και μπαταρία, με την αιτιολόγηση κάθε αριθμού. Σκούρα σελίδα με πλέγμα και συρμάτινα σχέδια. Ο αναγνώστης αλλάζει μάζα, μήκος, πλάτος και κλίση σκάλας και βλέπει αν το ρομπότ χωράει και στέκεται.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE τεχνικός οδηγός ομάδας, ήρεμος και ακριβής
+   IDEA κεφάλαιο του ARIA handbook: σκούρο πλέγμα, συρμάτινο σχέδιο, ίδιες γραμματοσειρές
+   PICTURE το ρομπότ σε κλίμακα να πατάει το E-stop, με τις διαστάσεις πάνω του
+   COLOUR #151618 ground, #e6e7e9 ink, #7b8ff5 accent, #1e44c8 και #c6cacd ζώνες
+   TYPE Commissioner 300 + JetBrains Mono
+   LAYOUT τίτλος και σχέδιο δίπλα δίπλα, σε κινητό το ένα κάτω από το άλλο */
+:root{
+  color-scheme:dark;
+  --bg:#151618;--bg-deep:#111214;--surface:#1a1b1e;--surface-2:#202226;--glass:rgba(21,22,24,.88);
+  --line:#33353a;--line-2:#44474e;--grid:rgba(198,202,205,.045);
+  --hd:#e6e7e9;--tx:#c3c6cb;--tx-dim:#9a9da3;--tx-faint:#858991;
+  --pw:#7b8ff5;--pw-soft:rgba(123,143,245,.14);--pw-line:rgba(123,143,245,.45);--on-pw:#151618;
+  --amber:#e3ac4f;--amber-soft:rgba(227,172,79,.12);--red:#e8655d;--red-soft:rgba(232,101,93,.12);
+  --green:#5fc48f;--teal:#58c9b7;
+  --tf:'Commissioner','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mf:'JetBrains Mono','Noto Sans Mono','Cascadia Mono',Consolas,ui-monospace,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px;color:var(--tx);font:17px/1.65 var(--tf);overflow-x:clip;-webkit-text-size-adjust:100%}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+a{color:var(--pw);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--hd)}
+strong{color:var(--hd);font-weight:600}
+p{margin:0 0 1em}
+ul,ol{margin:0 0 1.1em;padding-left:1.35em}
+li{margin:.3em 0}
+li::marker{color:var(--pw)}
+:focus-visible{outline:2px solid var(--pw);outline-offset:2px}
+::selection{background:var(--pw);color:var(--on-pw)}
+.nw{white-space:nowrap}
+svg text{font-family:var(--mf)}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.topbar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;height:58px}
+.logo{display:flex;flex:0 0 auto}
+.nav{flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav ol{list-style:none;margin:0;padding:0;display:flex;gap:2px;white-space:nowrap}
+.nav li{margin:0;flex:none}
+.nav a{display:block;font:12px/1.6 var(--mf);letter-spacing:.05em;color:var(--tx-dim);text-decoration:none;padding:8px;border:1px solid transparent}
+.nav a:hover{color:var(--hd);border-color:var(--line)}
+.nav a.on{color:var(--pw);border-color:var(--pw-line)}
+.nav .n{color:var(--pw)}
+.prog{height:2px;background:var(--line)}
+.prog i{display:block;height:100%;background:var(--pw);transform-origin:left;transform:scaleX(0)}
+
+/* hero */
+.hero{padding-top:clamp(36px,6vw,76px);padding-bottom:48px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:36px;align-items:center}
+.kicker{font:12.5px/1.5 var(--mf);letter-spacing:.15em;text-transform:uppercase;color:var(--tx-dim);margin:0 0 14px;display:flex;align-items:center;gap:12px}
+.kicker .num{color:var(--pw)}
+.kicker::after{content:"";flex:1 1 40px;height:1px;background:var(--line);min-width:20px}
+h1{font-weight:300;font-size:clamp(42px,6.6vw,78px);line-height:1.02;letter-spacing:-.02em;color:var(--hd);margin:0 0 24px;text-wrap:balance}
+.lede{font-size:clamp(18px,2vw,21px);font-weight:300;max-width:30em}
+.lede strong{font-weight:500}
+.hero svg{width:100%;height:auto;display:block}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;background:var(--pw);border:1px solid var(--pw);color:var(--on-pw);font:500 12.5px/1.2 var(--mf);letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+.btn:hover{background:var(--hd);border-color:var(--hd);color:var(--on-pw)}
+
+/* chapters */
+.chapter{padding-top:clamp(52px,7vw,92px);padding-bottom:clamp(36px,5vw,64px);border-top:1px solid var(--line)}
+h2{font-weight:300;font-size:clamp(31px,4.8vw,54px);line-height:1.08;letter-spacing:-.015em;color:var(--hd);margin:0;max-width:20em;text-wrap:balance}
+.lead{margin:18px 0 0;color:var(--tx-dim);font-size:18px;max-width:42em}
+.ch-head{margin-bottom:32px}
+h3{font-weight:400;font-size:clamp(21px,2.5vw,26px);line-height:1.25;color:var(--hd);margin:2em 0 .7em}
+
+/* glance grid */
+.glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--line);gap:1px}
+.glance a{background:var(--surface);padding:16px 18px;text-decoration:none;color:var(--tx-dim);font-size:15px;line-height:1.35}
+.glance a:hover{background:var(--surface-2);color:var(--hd)}
+.glance b{display:block;font-weight:300;font-size:clamp(23px,2.6vw,31px);line-height:1.15;color:var(--hd);margin-bottom:4px}
+
+/* boxes */
+.box{margin:1.6em 0;padding:18px 20px 8px;border:1px solid var(--line);border-left:2px solid var(--bc,var(--line-2));background:var(--surface);max-width:860px}
+.box .lb{font:12px/1.4 var(--mf);letter-spacing:.15em;text-transform:uppercase;color:var(--bc,var(--tx-dim));margin:0 0 8px}
+.box p{margin:0 0 .7em}
+.b-pw{--bc:var(--pw);background:linear-gradient(90deg,var(--pw-soft),transparent 60%),var(--surface)}
+.b-am{--bc:var(--amber);background:linear-gradient(90deg,var(--amber-soft),transparent 60%),var(--surface)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--surface);margin:0 0 1.4em}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font:12px/1.5 var(--mf);letter-spacing:.1em;text-transform:uppercase;color:var(--tx-dim);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--hd)}
+td.r,th.r{text-align:right;white-space:nowrap;font-family:var(--mf)}
+
+/* spec rows */
+.specs{border:1px solid var(--line);background:var(--surface)}
+.spec{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.spec:last-child{border-bottom:0}
+.spec .l{padding:22px;border-right:1px solid var(--line);background:var(--bg-deep)}
+.spec h3{margin:0 0 6px;font-size:17px;color:var(--tx-dim)}
+.spec .v{font-weight:300;font-size:clamp(28px,3.2vw,38px);line-height:1.1;color:var(--hd);margin:0 0 16px}
+.spec .v small{font-size:.52em;color:var(--tx-dim)}
+.rng{position:relative;height:6px;background:var(--line);margin:0 0 8px}
+.rng i{position:absolute;top:0;bottom:0;background:var(--pw);opacity:.55}
+.rng u{position:absolute;top:-5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:3px solid var(--pw);background:var(--bg-deep)}
+.rl{font:12.5px/1.5 var(--mf);color:var(--tx-dim);margin:0}
+.spec dl{margin:0;padding:20px 22px;display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px 16px;align-content:start}
+.spec dt{font:12.5px/1.5 var(--mf);color:var(--pw);padding-top:4px}
+.spec dd{margin:0;font-size:16px;line-height:1.6}
+.tag{display:inline-block;font:12px/1.5 var(--mf);border:1px solid var(--line-2);color:var(--tx-dim);padding:0 7px;margin-left:4px;white-space:nowrap}
+.tag.k{border-color:var(--pw-line);color:var(--pw)}
+
+/* interactive modules */
+.mod{border:1px solid var(--pw-line);background:var(--bg-deep);margin:0 0 1.8em}
+.mod-h{padding:13px 18px;border-bottom:1px solid var(--line);color:var(--hd);font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mod-h button{font:12.5px/1 var(--mf);background:none;border:1px solid var(--line-2);color:var(--pw);min-height:36px;padding:0 12px;cursor:pointer}
+.mod-h button:hover{border-color:var(--pw)}
+.mod-b{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.mod-b .pic{padding:16px;border-right:1px solid var(--line);display:grid;align-content:center}
+.mod-b svg{display:block;width:100%;height:auto}
+.ctl{padding:18px;display:grid;gap:14px;align-content:start}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15.5px;color:var(--tx)}
+.ctl output{font-family:var(--mf);font-size:14.5px;color:var(--hd)}
+.ctl input{grid-column:1/-1;width:100%;height:32px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.ctl input::-webkit-slider-runnable-track{height:4px;background:var(--line-2)}
+.ctl input::-moz-range-track{height:4px;background:var(--line-2)}
+.ctl input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;border:4px solid var(--pw);background:var(--bg-deep)}
+.ctl input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;border:4px solid var(--pw);background:var(--bg-deep)}
+.checks{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.chk{background:var(--surface);padding:13px 16px;font-size:14.5px;line-height:1.45}
+.chk b{display:block;font:500 17px/1.4 var(--mf);color:var(--c)}
+.chk span{color:var(--tx-dim)}
+.say{border-top:1px solid var(--line);padding:14px 18px;margin:0;color:var(--hd);background:var(--surface)}
+
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.vs .box{margin:0}
+/* weight budget */
+.bud{display:flex;height:64px;border:1px solid var(--line-2);margin:0 0 10px}
+.bud span{display:grid;place-content:center;text-align:center;font:500 15px/1.2 var(--mf);color:var(--on-pw);border-right:1px solid var(--bg)}
+.bud span:last-child{border:0}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin:0 0 1.6em;padding:0;list-style:none}
+.key li{display:flex;align-items:center;gap:8px;margin:0}
+.key i{width:11px;height:11px;flex:none}
+
+/* hole */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;margin:2em 0 0}
+.fig{border:1px solid var(--line);background:var(--bg-deep);padding:16px;margin:0}
+.fig svg{display:block;width:100%;height:auto;max-height:340px}
+
+/* bands */
+.blue{background:#1e44c8;color:#e9ecff;--tx:#e3e7ff;--tx-dim:#ced5ff;--hd:#fff;--pw:#fff;--pw-line:rgba(255,255,255,.5);--line:rgba(255,255,255,.28);--surface:rgba(10,20,80,.25);--surface-2:rgba(10,20,80,.35);border-top:0}
+.light{background:#c6cacd;--bg:#c6cacd;--surface:#d3d6d9;--surface-2:#bcc0c4;--line:#a3a8ae;--line-2:#8f949a;--hd:#151618;--tx:#2c2f34;--tx-dim:#474b52;--pw:#1e44c8;color:var(--tx);border-top:0}
+.pts{display:grid;gap:14px;margin:0 0 1.6em}
+.pt{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) 52px;gap:4px 16px;align-items:center}
+.pt .nm{color:var(--hd);line-height:1.35}
+.pt .bars{display:grid;gap:4px}
+.pt .bars i{display:block;height:13px;background:rgba(255,255,255,.38)}
+.pt .bars i.a{background:#fff}
+.pt .nums{font:14px/1.25 var(--mf);text-align:right}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 1.8em;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.steps li{counter-increment:s;margin:0;background:var(--surface);padding:18px;font-size:16px;line-height:1.5}
+.steps li::before{content:counter(s);display:block;font-weight:300;font-size:34px;line-height:1;color:var(--pw);margin-bottom:10px}
+.foot{border-top:1px solid var(--line);padding-top:30px;padding-bottom:max(34px,env(safe-area-inset-bottom,0px))}
+.foot-in{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;font-size:15px;color:var(--tx-dim)}
+.src{font-size:15.5px;columns:2;column-gap:40px}
+.src li{break-inside:avoid}
+
+@media(max-width:900px){
+  .hero-grid,.mod-b,.two{grid-template-columns:minmax(0,1fr)}
+  .mod-b .pic{border-right:0;border-bottom:1px solid var(--line)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .glance,.checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec{grid-template-columns:minmax(0,1fr)}
+  .spec .l{border-right:0;border-bottom:1px solid var(--line)}
+  .src{columns:1}
+}
+@media(max-width:560px){
+  body{font-size:16.5px}
+  #lane text,#stair text{font-size:22px}
+  #hero text{font-size:18px}
+  .spec dl{grid-template-columns:minmax(0,1fr);gap:0;padding:16px 18px}
+  .spec dd{margin-bottom:10px}
+  .pt{grid-template-columns:minmax(0,1fr) 52px}
+  .pt .nm{grid-column:1/-1}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  th,td{padding:9px 10px}
+  .glance a{padding:13px 14px}
+  .stack thead{display:none}
+  .stack tr{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .stack tr:last-child{border:0}
+  .stack td{display:block;border:0;padding:1px 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:480px){#legs .tbl th,#legs .tbl td,#body .tbl th,#body .tbl td{padding-left:8px;padding-right:8px}}
+.fx{display:block;width:fit-content;max-width:100%;font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.55;color:var(--hd);background:var(--surface-2);border-left:2px solid var(--pw);padding:5px 10px;margin:2px 0 8px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="topbar pad">
+  <div class="topbar-in">
+    <a class="logo" href="#top" aria-label="ARIA, αρχή της σελίδας"><svg width="78" height="34" viewBox="0 0 74 34" aria-hidden="true"><g fill="none" stroke="#e6e7e9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 32 12 9.2 21 32"/><path d="M28 32V9.2"/><path d="M28 9.6h5.6a6.3 6.3 0 0 1 0 12.6H28"/><path d="M33.4 22.4 39.5 32"/><path d="M46 32V9.2"/><path d="M52 32 61 9.2 70 32"/></g><g fill="none" stroke="#7b8ff5" stroke-width="1.9"><circle cx="12" cy="5.4" r="2.7"/><circle cx="28" cy="5.4" r="2.7"/><circle cx="46" cy="5.4" r="2.7"/><circle cx="61" cy="5.4" r="2.7"/></g></svg></a>
+    <nav class="nav" aria-label="Κεφάλαια"><ol>
+      <li><a href="#specs"><span class="n">00</span> Με μια ματιά</a></li>
+      <li><a href="#rules"><span class="n">01</span> Κανόνες</a></li>
+      <li><a href="#track"><span class="n">02</span> Η πίστα</a></li>
+      <li><a href="#body"><span class="n">03</span> Σώμα</a></li>
+      <li><a href="#legs"><span class="n">04</span> Πόδια</a></li>
+      <li><a href="#arm"><span class="n">05</span> Χέρι</a></li>
+      <li><a href="#elec"><span class="n">06</span> Ηλεκτρονικά</a></li>
+      <li><a href="#points"><span class="n">07</span> Πόντοι</a></li>
+      <li><a href="#us"><span class="n">08</span> Εμείς και οι άλλοι</a></li>
+      <li><a href="#next"><span class="n">09</span> Πριν παραγγείλουμε</a></li>
+    </ol></nav>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+</div>
+
+<main>
+<header class="hero pad" id="top"><div class="wrap hero-grid">
+  <div>
+    <p class="kicker">ARIA Handbook · Αρχικές απαιτήσεις · έκδοση 0.1 · Δεκέμβριος 2026</p>
+    <h1>Το ρομπότ που πρέπει να χτίσουμε</h1>
+    <p class="lede"><strong>Τετράποδο 40 kg με χέρι 6 βαθμών ελευθερίας.</strong> Κάθε αριθμός βγαίνει από την πίστα των Legged Robot Challenges. Εδώ βλέπεις ποιος κανόνας τον επιβάλλει, σε ποιο εύρος μπορούμε να κινηθούμε και τι μας συμφέρει.</p>
+    <p style="margin:26px 0 0"><a class="btn" href="#req">Δες τις απαιτήσεις</a></p>
+    <p style="margin:18px 0 0;color:var(--tx-dim)">Διαγωνισμός: Legged Robot Challenges στο IROS 2027, Φλωρεντία, 26 Σεπτεμβρίου έως 1 Οκτωβρίου 2027.</p>
+  </div>
+  <svg id="hero" viewBox="0 0 580 470" role="img" aria-label="Πλάγια όψη του ρομπότ σε κλίμακα: μήκος 75 εκατοστά, ισχίο στα 42, το χέρι πατάει κουμπί E-stop σε τοίχο στα 60 εκατοστά ύψος, κάτω από δοκάρι στα 90."></svg>
+</div></header>
+
+<section class="chapter pad" id="specs"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">00</span> Με μια ματιά</p><h2>Οι στόχοι μας</h2><p class="lead">Πάτησε έναν αριθμό για να δεις από πού βγαίνει.</p></header>
+  <div class="glance" id="glance"></div>
+  <div class="box b-am"><p class="lb">Πρόσεξε</p>
+    <p>Οι κανονισμοί του 2027 <strong>δεν έχουν βγει</strong> (έλεγχος: Δεκέμβριος 2026). Βασιζόμαστε στο έγγραφο του 2026 και στους κανονισμούς του 2025, που είναι σημειωμένοι «Draft».</p>
+    <p>Δίπλα σε κάθε στοιχείο γράφουμε από πού βγαίνει: <span class="tag k">κανονισμός 2025</span>, <span class="tag k">έγγραφο 2026</span> ή δικός μας <span class="tag">υπολογισμός</span>.</p></div>
+  <h3 id="req">Όλες οι αρχικές απαιτήσεις</h3>
+  <p style="max-width:780px">Κάθε απαίτηση έχει έναν κωδικό, για να την αναφέρουμε εύκολα σε issues και συζητήσεις. Πάτησε το όνομα για να δεις την αιτιολόγηση.</p>
+  <div class="tbl"><table class="stack"><thead><tr><th>Κωδικός</th><th>Απαίτηση</th><th>Στόχος</th><th>Τι δεχόμαστε</th></tr></thead><tbody id="reqs"></tbody></table></div>
+  <h3>Πώς διαβάζεται κάθε στοιχείο</h3>
+  <p style="max-width:780px">Κάθε στοιχείο έχει τέσσερις γραμμές: <strong>τι είναι</strong>, τι λέει <strong>ο διαγωνισμός</strong>, ο <strong>υπολογισμός</strong> με τις υποθέσεις του, και <strong>γιατί τόσο</strong>, όχι λιγότερο και όχι περισσότερο. Στη μπάρα, το χρωματιστό κομμάτι είναι το εύρος που δεχόμαστε και ο κύκλος ο στόχος.</p>
+  <div class="tbl"><table class="stack"><thead><tr><th>Λέξη</th><th>Τι σημαίνει</th></tr></thead><tbody>
+    <tr><td>N (νιούτον)</td><td>Δύναμη. 10 N είναι περίπου όσο ζυγίζει ένα κιλό.</td></tr>
+    <tr><td>N·m, ροπή</td><td>Δύναμη που στρίβει. 10 N·m είναι ένα κιλό που κρέμεται στην άκρη μιας ράβδου ενός μέτρου.</td></tr>
+    <tr><td>Συντελεστής 1,5</td><td>Υπολογίζουμε το ρομπότ ακίνητο και βάζουμε 50% παραπάνω, γιατί στην κίνηση τα φορτία μεγαλώνουν.</td></tr>
+    <tr><td>Κέντρο βάρους</td><td>Το σημείο όπου ισορροπεί όλο το ρομπότ. Όσο μένει πάνω από τα πέλματα, δεν πέφτει.</td></tr>
+    <tr><td>Reset</td><td>Σταματάμε, μεταφέρουμε το ρομπότ στην αρχή της πίστας και χάνουμε 2 λεπτά.</td></tr>
+    <tr><td>Linear, Omni</td><td>Δύο διατάξεις με 5 στόχους. Στη Linear είναι σε σειρά, στην Omni κοιτάνε σε 5 κατευθύνσεις.</td></tr>
+    <tr><td>E-stop</td><td>Το κόκκινο κουμπί έκτακτης ανάγκης. Εδώ είναι στόχος που πρέπει να πατήσει το ρομπότ.</td></tr>
+    <tr><td>Insert</td><td>Να βάλει το ρομπότ έναν άξονα 6 mm μέσα σε μια τρύπα.</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="chapter pad" id="rules"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">01</span> Κανόνες</p><h2>Τι επιτρέπεται και πώς παίζεται</h2><p class="lead">Όσα λένε τα δύο επίσημα έγγραφα, με δικά μας λόγια. Οι διαστάσεις των εμποδίων είναι στο επόμενο κεφάλαιο.</p></header>
+  <div class="tbl"><table class="stack"><thead><tr><th>Θέμα</th><th>Τι ισχύει</th><th>Από πού</th></tr></thead><tbody>
+    <tr><td>Ποιο ρομπότ</td><td>Οποιοδήποτε κινείται κυρίως με πόδια, όσα πόδια κι αν έχει. Ρόδες στα πέλματα επιτρέπονται. Μέγιστο βάρος 80 kg.</td><td>2025</td></tr>
+    <tr><td>Χειριστής</td><td>Ένας ενεργός κάθε φορά. Μπορεί να τον αντικαταστήσει δεύτερο μέλος. Δεν βλέπει την πίστα, μόνο την οθόνη του.</td><td>2025, 2026</td></tr>
+    <tr><td>Επικοινωνία</td><td>Κανείς δεν μιλάει στον χειριστή στη διάρκεια της προσπάθειας, εκτός από reset ή θέμα ασφάλειας.</td><td>2025, 2026</td></tr>
+    <tr><td>Αυτονομία</td><td>Από τη μία άκρη της πίστας ως την άλλη κανείς δεν αγγίζει τα χειριστήρια. Τότε οι πόντοι μετράνε επί 4. Ο χειριστής μπορεί να αναλάβει όποτε θέλει, και το πέρασμα μετράει ως τηλεχειρισμός.</td><td>2025, 2026</td></tr>
+    <tr><td>Reset</td><td>Το δηλώνει ο χειριστής ή το μέλος που βλέπει καλύτερα. Ποινή 2 λεπτά. Το ρομπότ μεταφέρεται στην αρχή της πίστας όπου απέτυχε, και η προσπάθεια συνεχίζεται.</td><td>2026</td></tr>
+    <tr><td>Προκριματικά</td><td>Μία πίστα. 5 λεπτά στήσιμο, 5 κίνηση με έως 10 περάσματα, 5 αποστολές, 5 για να αδειάσει ο χώρος. Χωρίς έναν πόντο κίνησης οι αποστολές δεν μετράνε. Τίποτα δεν στήνεται στον σταθμό χειρισμού πριν αρχίσει ο χρόνος.</td><td>2025</td></tr>
+    <tr><td>Ημιτελικά</td><td>Τρεις πίστες στη σειρά, σε πιο δύσκολη ρύθμιση. 5 λεπτά στήσιμο, 10 κίνηση, 10 αποστολές, 5 για να αδειάσει ο χώρος. Δεν επαναλαμβάνουμε πίστα πριν περάσουμε και τις τρεις, ούτε την ίδια αποστολή. Για διαφορετική αποστολή προχωράμε στην επόμενη πίστα.</td><td>2025</td></tr>
+    <tr><td>Πόντοι ανά φάση</td><td>Μηδενίζονται μετά τα προκριματικά. Ημιτελικά και τελικοί αθροίζονται.</td><td>2025</td></tr>
+    <tr><td>Αναγνώριση στόχων</td><td>Μετράνε μόνο QR και μισοκρυμμένα σήματα hazmat, που τα βρίσκει αυτόματα το σύστημα. Το ρομπότ σταματάει στη θέση του, το όνομα φαίνεται στην οθόνη, και με ένα πάτημα αποθηκεύεται η εικόνα. Γίνεται και χωρίς χέρι.</td><td>2026</td></tr>
+    <tr><td>Touch και Insert</td><td>Μόνο με χέρι. Στο Touch η άκρη του εργαλείου μένει σε επαφή με το εσωτερικό της τρύπας, με όποια γωνία. Στο Insert μπαίνει κάθετα τουλάχιστον 25 mm και δίνει περισσότερους πόντους.</td><td>2026</td></tr>
+    <tr><td>E-stop</td><td>Πέντε κουμπιά σε διάταξη Omni. Πατιούνται με οποιοδήποτε μέρος της δαγκάνας ή με το πόδι, ποτέ με το κεφάλι ή το σώμα. Δεν χρειάζεται να τα απελευθερώσουμε μετά.</td><td>2026</td></tr>
+    <tr><td>Επιδείξεις</td><td>Μεταφορά βάρους και στόχευση με φακό. Είναι επιδείξεις και πειράματα, γι' αυτό δεν σχεδιάζουμε το ρομπότ για αυτές.</td><td>2026</td></tr>
+  </tbody></table></div>
+  <p style="max-width:780px">Οι κανονισμοί του 2025 γράφουν ότι είναι προτεινόμενοι και μπορούν να αλλάξουν σε συνεννόηση με τις ομάδες. Άρα <strong>ξαναελέγχουμε αυτόν τον πίνακα μόλις βγουν του 2027</strong>.</p>
+</div></section>
+
+<section class="chapter pad" id="track"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">02</span> Η πίστα</p><h2>Η πίστα αποφασίζει το μέγεθος</h2><p class="lead">Οι περισσότερες πίστες είναι ένα ξύλινο ζιγκ-ζαγκ 4,8 × 2,4 m. Η σκάλα έχει άλλο σχήμα. Το ρομπότ στρίβει 90° μέσα σε διαδρόμους 1,2 m και περνάει από ανοίγματα 90 cm.</p></header>
+
+  <div class="mod"><div class="mod-h"><span>Άλλαξε το ρομπότ και δες αν χωράει</span><button type="button" id="reset">Επαναφορά στόχων</button></div>
+    <div class="mod-b">
+      <div class="pic"><svg id="lane" viewBox="0 0 640 372" role="img" aria-label="Κάτοψη της πίστας σε κλίμακα με το ρομπότ να ακολουθεί τη διαδρομή"></svg></div>
+      <div class="ctl">
+        <label for="iL">Μήκος<output id="oL"></output><input id="iL" type="range" min="55" max="110" step="1" value="75"></label>
+        <label for="iW">Πλάτος<output id="oW"></output><input id="iW" type="range" min="30" max="65" step="1" value="45"></label>
+        <label for="iM">Βάρος<output id="oM"></output><input id="iM" type="range" min="20" max="60" step="1" value="40"></label>
+        <label for="iK">Μηρός και κνήμη<output id="oK"></output><input id="iK" type="range" min="22" max="36" step="1" value="28"></label>
+      </div>
+    </div>
+    <div class="checks" id="checks" aria-live="polite"></div>
+  </div>
+
+  <h3>Τα όρια που μας δίνουν</h3>
+  <div class="tbl"><table class="stack"><thead><tr><th>Εμπόδιο</th><th>Διαστάσεις</th><th>Τι μας αναγκάζει να κάνουμε</th></tr></thead><tbody>
+    <tr><td>Σκάλες με συντρίμμια</td><td>Σκαλοπάτι 20 cm, κλίση 30–45°</td><td>Δυνατά γόνατα και χαμηλή στάση</td></tr>
+    <tr><td>K-rails</td><td>Δοκάρια 5, 10 και 15 cm</td><td>Ψηλή κοιλιά, για να μην κάθεται πάνω τους</td></tr>
+    <tr><td>Παλέτες και σωλήνες</td><td>Επίπεδα 10 και 20 cm, αναρρίχηση με παλέτες 30 cm</td><td>Μεγάλη ανύψωση πέλματος. Τα 30 cm τα αφήνουμε για δεύτερη φάση</td></tr>
+    <tr><td>Stepfields</td><td>Πατήματα 30 × 30 cm σε τρία ύψη, ανά 15 cm</td><td>Ακριβές πάτημα προς κάθε κατεύθυνση. Περνάμε από το μεσαίο ύψος, για να μη χρειαστεί βήμα 30 cm</td></tr>
+    <tr><td>Ράμπες</td><td>Κλίση 15°, με δίσκους που γλιστράνε</td><td>Λαστιχένια πέλματα και δυνατά πλάγια ισχία</td></tr>
+    <tr><td>Αφρός</td><td>Βύθιση 10 cm, εμπόδια 10 cm</td><td>Αισθητήρες επαφής στα πέλματα</td></tr>
+    <tr><td>Περάσματα (2025)</td><td>Άνοιγμα 90 cm, δοκάρι 90 cm πάνω από το τερέν και διαγώνιο στις 45°</td><td>Μικρό σώμα και χέρι που διπλώνει. Αν πέσει το δοκάρι, ποινή 10 δευτερόλεπτα</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="chapter pad" id="body"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">03</span> Σώμα</p><h2>Μακρύ όσο χωράει, ελαφρύ όσο γίνεται</h2></header>
+  <div class="specs" data-g="body"></div>
+  <h3 id="light">Γιατί δεν πρέπει να είναι πολύ ελαφρύ</h3>
+  <p style="max-width:780px">Το ρομπότ δεν περπατάει μόνο. Πρέπει και να <strong>σπρώξει με δύναμη</strong>: να πατήσει τα κουμπιά E-stop, που στον τοίχο έχουν κέντρο στα 60 cm ύψος <span class="tag k">έγγραφο 2026</span>. Υπολογίζουμε ώθηση 60 N, όσο να στηρίζεις 6 κιλά.</p>
+  <p style="max-width:780px">Όσο σπρώχνει το κουμπί, τόσο το κουμπί <strong>σπρώχνει πίσω το ρομπότ</strong>. Αυτό που το κρατάει στη θέση του είναι το βάρος του. Αν είναι πολύ ελαφρύ, αντί να πατηθεί το κουμπί, γέρνει ή γλιστράει το ρομπότ.</p>
+  <div class="tbl"><table><thead><tr><th>Βάρος</th><th class="r">Το κρατάει</th><th class="r">Το γέρνει</th><th class="r">Λόγος</th></tr></thead><tbody>
+    <tr><td>18 kg, στο όριο</td><td class="r">35 N·m</td><td class="r">36 N·m</td><td class="r">1,0</td></tr>
+    <tr><td>28 kg, το ελάχιστο</td><td class="r">55 N·m</td><td class="r">36 N·m</td><td class="r">1,5</td></tr>
+    <tr><td>40 kg, ο στόχος</td><td class="r">78 N·m</td><td class="r">36 N·m</td><td class="r">2,2</td></tr>
+  </tbody></table></div>
+  <p style="max-width:780px"><strong>Το κρατάει</strong> = βάρος × 9,81 × 0,2 m, η απόσταση από το κέντρο βάρους ως την άκρη του πατήματος. <strong>Το γέρνει</strong> = 60 N × 0,6 m, το ύψος του κουμπιού. Κάτω από 1 γέρνει, αν δεν αντιδράσει. Ζητάμε τουλάχιστον 1,5, γιατί ο υπολογισμός είναι για ακίνητο ρομπότ σε επίπεδο έδαφος, με τα τέσσερα πέλματα κάτω.</p>
+  <p style="max-width:780px">Το βάρος βοηθάει και στο <strong>γλίστρημα</strong>. Για να μη συρθεί προς τα πίσω, τα πέλματα χρειάζονται συντελεστή τριβής τουλάχιστον 0,22 στα 28 kg και 0,15 στα 40. Δεν βαραίνουμε όμως το ρομπότ επίτηδες: τα 40 kg καλύπτουν ήδη την ώθηση, και κάθε κιλό παραπάνω φορτώνει τα γόνατα.</p>
+  <div class="box">
+    <p>Δύο δημοφιλή μοντέλα είναι το <strong>Unitree Go2, περίπου 15 kg</strong>, και το <strong>Unitree B2, περίπου 60 kg</strong>.</p>
+    <p><strong>Τα 28 kg δεν είναι κανόνας του διαγωνισμού</strong>. Είναι το δικό μας ελάχιστο, για να πατάμε με άνεση και ένα σκληρό κουμπί. Ούτε διαλέξαμε τα 40 kg για να μη γέρνει: τόσο βγάζουν τα μέρη του, και σε αυτό το βάρος το πρόβλημα είναι ήδη λυμένο.</p></div>
+  <h3>Γιατί 40 κιλά</h3>
+  <p style="max-width:780px">Ο στόχος ήταν 35 kg. Τον ανεβάσαμε όταν αθροίσαμε τα μέρη με <strong>πραγματικό βάρος κινητήρα</strong>. Ένας κινητήρας του εμπορίου με μέγιστη ροπή 120 N·m ζυγίζει περίπου 1,42 kg. Το παράδειγμα είναι ο RobStride 04, μόνο για τον υπολογισμό, όχι πρόταση αγοράς.</p>
+  <div class="tbl"><table class="stack"><thead><tr><th>Μέρος</th><th>Κιλά</th><th>Από πού βγαίνει</th></tr></thead><tbody>
+    <tr><td>Πόδια και κινητήρες</td><td>21</td><td>12 × 1,42 = 17 kg οι κινητήρες. Μένουν 4 για τον σκελετό των ποδιών, δηλαδή 1 kg ανά πόδι. Είναι σφιχτό.</td></tr>
+    <tr><td>Σκελετός σώματος</td><td>7</td><td>Εκτίμηση για σώμα 75 cm με προστασία κοιλιάς, λαβές και σημείο ανάρτησης.</td></tr>
+    <tr><td>Χέρι</td><td>5</td><td>Το όριο που βάλαμε στο κεφάλαιο «Χέρι».</td></tr>
+    <tr><td>Μπαταρία</td><td>4</td><td>500 Wh με περίπου 150 Wh ανά κιλό είναι 3,3 kg, και το κουτί.</td></tr>
+    <tr><td>Ηλεκτρονικά</td><td>3</td><td>Εκτίμηση για υπολογιστή, LiDAR, κάμερες, τροφοδοσία και καλώδια.</td></tr>
+  </tbody></table></div>
+  <p style="max-width:780px">Το σύνολο είναι 40. Τα <strong>5 κιλά ως τα 45 είναι η ρεζέρβα</strong> για βίδες, αλλαγές και λάθη στις εκτιμήσεις. Αν ξεπεράσουμε τα 45, αφαιρούμε βάρος ή αλλάζουμε κινητήρες. Δεν συνεχίζουμε όπως είμαστε.</p>
+  <div class="bud" id="bud"></div><ul class="key" id="budkey"></ul>
+</div></section>
+
+<section class="chapter pad" id="legs"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">04</span> Πόδια</p><h2>Η σκάλα καθορίζει τους κινητήρες</h2><p class="lead">Η σκάλα ζητάει τη μεγαλύτερη δύναμη από το γόνατο και το ισχίο. Οι υπόλοιπες πίστες αποφασίζουν πόσο ψηλά σηκώνεται το πόδι και πώς πατάει.</p></header>
+  <div class="mod"><div class="mod-h"><span>Πότε ανατρέπεται στη σκάλα;</span></div>
+    <div class="mod-b">
+      <div class="pic"><svg id="stair" viewBox="0 0 640 440" role="img" aria-label="Το ρομπότ πάνω στη σκάλα, με κατακόρυφη γραμμή από το κέντρο βάρους"></svg></div>
+      <div class="ctl">
+        <label for="iA">Κλίση σκάλας<output id="oA"></output><input id="iA" type="range" min="30" max="45" step="1" value="35"></label>
+        <label for="iH">Ύψος σώματος<output id="oH"></output><input id="iH" type="range" min="26" max="44" step="1" value="30"></label>
+        <label for="iB">Απόσταση μπρος και πίσω πελμάτων<output id="oB"></output><input id="iB" type="range" min="45" max="75" step="1" value="60"></label>
+        <p style="font-size:15px;color:var(--tx-dim);margin:0">Η διακεκομμένη γραμμή πέφτει από το κέντρο βάρους. Όσο μένει ανάμεσα στα πέλματα, το ρομπότ στέκεται.</p>
+      </div>
+    </div>
+    <p class="say" id="stairsay" aria-live="polite"></p>
+  </div>
+  <p style="max-width:780px">Ο υπολογισμός είναι στατικός, με τα τέσσερα πέλματα κάτω και το κέντρο βάρους στη μέση. Όταν σηκώνει πόδι, το περιθώριο μικραίνει. Γι' αυτό το σώμα πρέπει και να γέρνει μπροστά.</p>
+  <div class="box b-am"><p class="lb">Γιατί ανεβάσαμε τους κινητήρες</p>
+    <p>Υπολογίζουμε τα πόδια για 40 kg και ελέγχουμε ότι αντέχουν <strong>και στα 45</strong>, που είναι το όριό μας. Ένα πρώτο ρομπότ συνήθως βγαίνει βαρύτερο από το σχέδιο, και ο κινητήρας δεν αλλάζει εύκολα μετά.</p>
+    <p>Οι αριθμοί δεν είναι τελικοί. <strong>Ποιους κινητήρες θα πάρουμε το αποφασίζουμε μετά την προσομοίωση</strong>, γιατί οι μεγαλύτεροι ζυγίζουν περισσότερο και το βάρος ζητάει ξανά δύναμη.</p></div>
+  <div class="tbl"><table><thead><tr><th>Στοιχείο</th><th class="r">40 kg</th><th class="r">45 kg</th><th class="r">Στόχος</th></tr></thead><tbody>
+    <tr><td>Γόνατο, μέγιστη ροπή (N·m)</td><td class="r">102</td><td class="r">115</td><td class="r">120</td></tr>
+    <tr><td>Γόνατο, συνεχής ροπή (N·m)</td><td class="r">26–36</td><td class="r">29–41</td><td class="r">≥ 40</td></tr>
+    <tr><td>Ισχίο, ροπή μπρος-πίσω (N·m)</td><td class="r">103</td><td class="r">116</td><td class="r">120</td></tr>
+    <tr><td>Ισχίο, πλάγια ροπή (N·m)</td><td class="r">66–84</td><td class="r">74–92</td><td class="r">≥ 90</td></tr>
+    <tr><td>Ταχύτητα αρθρώσεων (rad/s)</td><td class="r">14,5</td><td class="r">14,5</td><td class="r">18–20</td></tr>
+  </tbody></table></div>
+  <p style="max-width:780px;color:var(--tx-dim)">Στη συνεχή ροπή, το μικρό νούμερο είναι η ενεργός τιμή στο βάδισμα και το μεγάλο όταν δύο πόδια κρατάνε συνέχεια το βάρος. Στην πλάγια, το μεγάλο περιλαμβάνει και την ώθηση του χεριού. Στα 45 kg οι δύο αυτές τιμές περνάνε οριακά τον στόχο, κατά 1 με 2 N·m. Το δεχόμαστε, γιατί και οι δύο είναι η αυστηρή περίπτωση.</p>
+  <div class="specs" data-g="legs"></div>
+</div></section>
+
+<section class="chapter pad" id="arm"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">05</span> Χέρι</p><h2>Να φτάνει, να σπρώχνει, να βρίσκει την τρύπα</h2><p class="lead">Το χέρι έχει δύο διαφορετικές δουλειές. Το E-stop θέλει δύναμη. Το Insert θέλει ακρίβεια.</p></header>
+  <div class="specs" data-g="arm"></div>
+  <div class="two">
+    <figure class="fig"><svg viewBox="0 0 420 340" role="img" aria-label="Τομή της τρύπας: άξονας 6 χιλιοστών μέσα σε άνοιγμα 6,6 χιλιοστών, με περιθώριο 0,3 σε κάθε πλευρά">
+      <rect x="30" y="90" width="114" height="160" fill="#202226" stroke="#44474e"/><rect x="276" y="90" width="114" height="160" fill="#202226" stroke="#44474e"/>
+      <path d="M124 90 144 100 124 110 144 120 124 130 144 140 124 150 144 160 124 170 144 180 124 190 144 200 124 210 144 220 124 230 144 240 124 250" fill="none" stroke="#e6e7e9" stroke-width="2"/>
+      <path d="M296 90 276 100 296 110 276 120 296 130 276 140 296 150 276 160 296 170 276 180 296 190 276 200 296 210 276 220 296 230 276 240 296 250" fill="none" stroke="#e6e7e9" stroke-width="2"/>
+      <rect x="150" y="28" width="120" height="196" fill="rgba(123,143,245,.16)" stroke="#7b8ff5" stroke-width="2.4"/>
+      <text x="210" y="62" text-anchor="middle" font-size="15" fill="#e6e7e9">άξονας</text><text x="210" y="83" text-anchor="middle" font-size="15" fill="#e6e7e9">6 mm</text>
+      <path d="M144 272V286M276 272V286M144 279H276" stroke="#c3c6cb" fill="none"/><text x="210" y="306" text-anchor="middle" font-size="15" fill="#c3c6cb">άνοιγμα 6,6 mm</text>
+      <path d="M147 262 108 284" stroke="#e3ac4f"/><text x="22" y="302" font-size="15" fill="#e3ac4f">0,3 mm</text>
+      <text x="87" y="78" text-anchor="middle" font-size="14" fill="#9a9da3">σπείρωμα 8 mm</text>
+    </svg></figure>
+    <div><h3 style="margin-top:0">Γιατί το Insert είναι τόσο δύσκολο</h3>
+      <p>Η τρύπα είναι 8 mm, αλλά έχει <strong>εσωτερικό σπείρωμα</strong>. Αν είναι M8, το πραγματικό άνοιγμα είναι περίπου 6,6 mm. Ο άξονας των 6 mm έχει τότε <strong>0,3 mm σε κάθε πλευρά</strong>, και πρέπει να μπει κάθετα 25 mm.</p>
+      <p>Καμία ακρίβεια 1 mm δεν αρκεί. Το χέρι πρέπει να βλέπει με <strong>κάμερα στον καρπό</strong>, να έχει λίγη <strong>ελαστικότητα</strong> και να ψάχνει την τρύπα με την επαφή.</p>
+      <p>Πριν σχεδιάσουμε τον καρπό, αγοράζουμε ένα τέτοιο παξιμάδι και το μετράμε.</p></div>
+  </div>
+</div></section>
+
+<section class="chapter pad" id="elec"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">06</span> Ηλεκτρονικά</p><h2>Τι χρειάζεται για να βλέπει και να αντέχει</h2></header>
+  <div class="specs" data-g="elec"></div>
+  <h3>Αισθητήρες και υπόλοιπα</h3>
+  <div class="tbl"><table class="stack"><thead><tr><th>Τι βάζουμε</th><th>Γιατί</th></tr></thead><tbody>
+    <tr><td>3D LiDAR και κάμερα βάθους μπροστά</td><td>Ο χειριστής κάθεται με πλάτη στην πίστα και βλέπει μόνο την οθόνη. Και η αυτόνομη κίνηση χρειάζεται χάρτη.</td></tr>
+    <tr><td>Κάμερα βάθους πίσω</td><td>Το ρομπότ πηγαινοέρχεται έως 10 φορές. Με την όπισθεν γλιτώνει τη στροφή.</td></tr>
+    <tr><td>Κάμερα στον καρπό</td><td>Τη χρησιμοποιούμε δύο φορές: για την επιθεώρηση στόχων και για να οδηγεί το χέρι.</td></tr>
+    <tr><td>IMU</td><td>Στις κλίσεις 15° το χέρι πρέπει να ξέρει πόσο γέρνει το σώμα, για να το διορθώνει.</td></tr>
+    <tr><td>Αισθητήρες επαφής στα πέλματα</td><td>Στον αφρό το πόδι βουλιάζει 10 cm κάτω από εκεί που η κάμερα βλέπει έδαφος.</td></tr>
+    <tr><td>Υπολογιστής με GPU, ROS2</td><td>Από το 2026 τα QR και τα σήματα hazmat μετράνε μόνο αν τα αναγνωρίσει αυτόματα το σύστημα.</td></tr>
+    <tr><td>Σημείο ανάρτησης και δύο λαβές</td><td>Το ρομπότ δένεται με σκοινί ασφαλείας πάνω από την πίστα, και στο reset μεταφέρουμε το ρομπότ στα χέρια.</td></tr>
+    <tr><td>Να σηκώνεται μόνο του</td><td>Το έγγραφο του 2026 αναφέρει αναποδογυρίσματα στα K-rails. Αν σηκωθεί μόνο του, γλιτώνει την ποινή των 2 λεπτών.</td></tr>
+    <tr><td>Κουμπί διακοπής πάνω στο ρομπότ</td><td>Δική μας απαίτηση ασφαλείας. Δεν βρήκαμε σχετικό κανόνα στα έγγραφα.</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="chapter blue pad" id="points"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">07</span> Πόντοι</p><h2>Η αυτονομία πληρώνει τετραπλά και είναι ο στόχος μας</h2><p class="lead">Οι μέγιστοι πόντοι σε μία προσπάθεια προκριματικών, από τη φόρμα βαθμολογίας του 2025. Η ανοιχτή μπάρα είναι αυτόνομα, η θαμπή με τηλεχειρισμό.</p></header>
+  <div class="box" style="margin-top:0"><p class="lb">Ο στόχος μας</p><p><strong>Θέλουμε το ρομπότ να περνάει την πίστα μόνο του.</strong> Η ίδια διαδρομή δίνει 1 πόντο με τηλεχειρισμό και 4 αυτόνομα. Αυτόνομο σημαίνει ότι κανείς δεν αγγίζει τα χειριστήρια από τη μία άκρη της πίστας ως την άλλη.</p><p>Ξεκινάμε με τηλεχειρισμό, για να περπατάει αξιόπιστα, και μετά περνάμε πίστα πίστα στην αυτονομία. Αν κάπου κολλήσει, ο χειριστής μπορεί να αναλάβει, και τότε το πέρασμα μετράει ως τηλεχειρισμός.</p><p>Γι' αυτό LiDAR, κάμερες και υπολογιστής μπαίνουν στο σχέδιο από την αρχή, και το software ξεκινάει τώρα σε προσομοίωση.</p></div>
+  <div class="pts" id="pts"></div>
+  <p style="max-width:780px">Από το 2026 στην επιθεώρηση μετράνε μόνο στόχοι που <strong>αναγνωρίζει αυτόματα</strong> το σύστημα. Η φόρμα πόντων του 2026 δεν έχει βρεθεί, άρα οι δύο πρώτες γραμμές επιθεώρησης ίσως αλλάξουν.</p>
+  <div class="box"><p class="lb">Ο κανόνας που τα αλλάζει όλα</p><p>Στους κανονισμούς του 2025 χρειάζεται <strong>τουλάχιστον ένας πόντος κίνησης</strong> για να μετρήσουν οι αποστολές. Αν δεν περπατήσει, το χέρι δεν παίρνει τίποτα.</p></div>
+  <h3>Με ποια σειρά μας συμφέρει</h3>
+  <ol style="max-width:780px">
+    <li><strong>Αξιόπιστο περπάτημα.</strong> Ανοίγει όλα τα υπόλοιπα. Κάθε reset κοστίζει 2 λεπτά.</li>
+    <li><strong>Αυτόνομα περάσματα.</strong> Τα ίδια 10 περάσματα δίνουν 40 πόντους αντί για 10.</li>
+    <li><strong>Αυτόματη αναγνώριση στόχων.</strong> 2 πόντοι ανά στόχο, 8 αν γίνει αυτόνομα, χωρίς δύσκολη μηχανική.</li>
+    <li><strong>E-stop με το χέρι.</strong> Ίδιοι πόντοι, και θέλει δύναμη περισσότερο από ακρίβεια. Επιτρέπεται να πατηθεί και με το πόδι, ποτέ με το κεφάλι ή το σώμα.</li>
+    <li><strong>Touch και Insert στο τέλος.</strong> Δεν βρήκαμε τους πόντους του LRC. Το αντίστοιχο τεστ του NIST (2022) δίνει 1 για άγγιγμα και 4 για εισαγωγή.</li>
+  </ol>
+</div></section>
+
+<section class="chapter pad" id="us"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">08</span> Εμείς και οι άλλοι</p><h2>Πολλοί αγοράζουν ρομπότ, εμείς το χτίζουμε</h2><p class="lead">Πολλές από τις ομάδες που βρήκαμε παίρνουν έτοιμο ρομπότ και το προσαρμόζουν. Αυτό μας βάζει πιο πίσω στην αρχή, αλλά μας δίνει κάτι που εκείνοι δεν έχουν.</p></header>
+  <div class="vs">
+    <div class="box b-pw"><p class="lb">Υπέρ μας</p><ul>
+      <li><strong>Σχεδιάζουμε για την πίστα.</strong> Οι στροφές γίνονται σε χώρο 120 cm. Το Unitree B2 έχει διαγώνιο 119 και στρίβει χωρίς κανένα περιθώριο. Το δικό μας έχει 87.</li>
+      <li><strong>Σώμα και χέρι μαζί.</strong> Δεν βιδώνουμε ένα χέρι πάνω σε ρομπότ που δεν φτιάχτηκε γι' αυτό.</li>
+      <li><strong>Ξέρουμε κάθε κομμάτι.</strong> Το επισκευάζουμε και το αλλάζουμε μόνοι μας.</li>
+      <li><strong>Είναι δυνατή ιστορία</strong> για χορηγούς, πανεπιστήμιο και νέα μέλη.</li></ul></div>
+    <div class="box b-am"><p class="lb">Εναντίον μας</p><ul>
+      <li><strong>Χρόνος.</strong> Από τον Δεκέμβριο του 2026 μένουν περίπου 9,5 μήνες. Οι άλλοι δουλεύουν ήδη αυτονομία, εμείς πρέπει πρώτα να περπατήσουμε.</li>
+      <li><strong>Αξιοπιστία.</strong> Ένα πρώτο ρομπότ χαλάει πιο συχνά.</li>
+      <li><strong>Πόντοι.</strong> Δεν βρήκαμε έξτρα πόντους για ιδιοκατασκευή. Μετράει μόνο τι κάνει το ρομπότ.</li></ul></div>
+  </div>
+  <h3>Πώς το κάνουμε πλεονέκτημα</h3>
+  <ol style="max-width:780px">
+    <li><strong>Το software ξεκινάει τώρα σε προσομοίωση,</strong> χωρίς να περιμένει το ρομπότ.</li>
+    <li><strong>Κλειδώνουμε νωρίς ένα απλό σχέδιο</strong> και κρατάμε χρόνο για δοκιμές.</li>
+    <li><strong>Πρώτα περπάτημα, αυτονομία και αναγνώριση στόχων.</strong> Το Insert μένει τελευταίο.</li>
+  </ol>
+  <p style="max-width:780px;color:var(--tx-dim)">Για τα ρομπότ των άλλων ομάδων οι πηγές μας είναι κυρίως εταιρείες και δημοσιεύματα, όχι επίσημη λίστα. Δεν ξέρουμε τι έχει κάθε ομάδα.</p>
+</div></section>
+
+<section class="chapter light pad" id="next"><div class="wrap">
+  <header class="ch-head"><p class="kicker"><span class="num">09</span> Πριν παραγγείλουμε</p><h2>Οι κινητήρες κλειδώνουν μετά την προσομοίωση</h2><p class="lead">Οι ροπές που γράφουμε είναι εκτίμηση για να ξεκινήσουμε, όχι παραγγελία. Βασίζονται σε τρεις υποθέσεις: βάρος 40 έως 45 kg, το 70% του σε ένα πίσω πόδι στη σκάλα, και συντελεστή 1,5 για τα δυναμικά φορτία.</p></header>
+  <ol class="steps">
+    <li><strong>Προσομοίωση.</strong> Μοντέλο 40 και 45 kg σε σκάλα 35° και μετά 45°, με σκαλοπάτι 20 cm. Πρώτα ελέγχουμε αν ένα πόδι παίρνει όντως το 70%, γιατί από αυτό βγαίνουν γόνατο και ισχίο.</li>
+    <li><strong>Επιλογή κινητήρα</strong> με τις ροπές που θα βγάλει η προσομοίωση. Μετά ξαναζυγίζουμε το μοντέλο με το βάρος του κινητήρα που διαλέξαμε.</li>
+    <li><strong>Ένα πόδι</strong> σε πάγκο δοκιμών, με πραγματικό φορτίο. Ένα λάθος εδώ κοστίζει 3 κινητήρες, όχι 12.</li>
+    <li><strong>Τα άλλα τρία</strong>, μόνο αφού περάσει το πρώτο.</li>
+  </ol>
+  <h3>Τι μένει να επιβεβαιώσουμε</h3>
+  <ul style="max-width:780px">
+    <li>Τους κανονισμούς του 2027 μόλις βγουν, πρώτα το όριο βάρους και τα περάσματα.</li>
+    <li>Ποιο E-stop χρησιμοποιούν. Ο κανονισμός δίνει μόνο διάμετρο 4 cm, όχι δύναμη.</li>
+    <li>Το πραγματικό άνοιγμα της τρύπας στο Insert.</li>
+    <li>Τι μπαταρίες δέχεται η αεροπορική, πριν χωρίσουμε τα πακέτα.</li>
+  </ul>
+  <h3>Πηγές</h3>
+  <ul class="src">
+    <li><a href="https://quadruped-robot-challenges.notion.site/IROS-2026-Legged-Robot-Challenges-LRC-38dec5124feb80a99a97c30273a7b213">LRC IROS 2026</a>, έγγραφο 2026A: εμπόδια, αποστολές</li>
+    <li><a href="https://quadruped-robot-challenges.notion.site/Call-for-Participation-216ec5124feb81488193ca2db4ca2e6b">QRC IROS 2025</a>, κανονισμοί 2025.7_A: όριο βάρους, περάσματα, φόρμα πόντων</li>
+    <li><a href="https://www.nist.gov/document/ground-tests-4-dexterity-and-strength-v2022a">NIST Dexterity Tests 2022</a>: στόχοι Linear και Omni, Touch/Insert</li>
+    <li><a href="https://openelab.io/blogs/learn/what-is-robstride04-120nm-qdd-high-torque-robot-joints">RobStride 04</a>: βάρος και ροπή κινητήρα αναφοράς</li>
+    <li><a href="https://www.unitree.com/go2">Unitree Go2</a>, <a href="https://www.unitree.com/b2">B2</a> και <a href="https://www.unitree.com/z1">Z1</a>: ρομπότ αναφοράς</li>
+    <li><a href="https://docs.rs-online.com/2086/A700000008072686.pdf">Eaton M22-PVT</a> (50 N) και <a href="https://products.schmersal.com/en_US/edrr40rt2x303gb-103008214.html">Schmersal EDRR40</a> (25 N): δύναμη E-stop</li>
+  </ul>
+</div></section>
+</main>
+<footer class="foot pad"><div class="wrap foot-in"><span>ARIA · Aristotle Robotics &amp; Innovation Association · ΗΜΜΥ ΑΠΘ</span><span><a href="https://aria-aristotle-university.github.io/handbook/">Όλοι οι οδηγοί</a> · <a href="#top">Πίσω στην αρχή ↑</a></span></div></footer>
+
+<script>
+'use strict';
+{
+const $=s=>document.querySelector(s);
+const C={hd:'#e6e7e9',tx:'#c3c6cb',dim:'#9a9da3',faint:'#858991',line:'#33353a',l2:'#44474e',pw:'#7b8ff5',deep:'#111214',sf:'#1a1b1e',red:'#e8655d',amber:'#e3ac4f',green:'#5fc48f',teal:'#58c9b7'};
+const K25='<span class="tag k">κανονισμός 2025</span>',K26='<span class="tag k">έγγραφο 2026</span>',Y='<span class="tag">υπολογισμός</span>';
+const n1=x=>x.toFixed(1).replace('.',','),n0=x=>String(Math.round(x));
+
+/* ---------- προδιαγραφές: a,b άκρα άξονα, lo-hi εύρος, t στόχος ---------- */
+const S=[
+{g:'body',id:'s-len',n:'Μήκος σώματος',v:'75',u:'cm',a:50,b:110,lo:65,hi:90,t:75,r:'από 65 έως 90 cm',
+ d:'Πόσο μακρύ είναι το ρομπότ από μπροστά ως πίσω.',
+ k:'Το ρομπότ περνάει ίσια από το στενό των 90 cm και στρίβει αμέσως μετά, σε τετράγωνο 1,2 × 1,2 m. '+K25,
+ f:'√(75² + 45²) = 87 cm,  (120 − 87) / 2 = 16 cm ανά πλευρά',
+ w:'Για επιτόπια στροφή χρειάζεται χώρος όσο η διαγώνιος. Θέλουμε τουλάχιστον 10 cm αέρα σε κάθε πλευρά, που είναι δική μας επιλογή. Άρα η διαγώνιος μπορεί να φτάσει τα 100 cm και το μήκος περίπου τα 90. '+Y,
+ m:'<b>Όχι πιο κοντό:</b> το μακρύ σώμα αφήνει τα πέλματα να ανοίξουν έως 70 cm. Σε σκάλα 45°, με το ισχίο στα 26 cm, μένουν έτσι 9 cm πριν ανατραπεί. Με άνοιγμα 60 cm θα έμεναν 4. <b>Όχι πιο μακρύ από την αρχή:</b> θέλει περισσότερο σκελετό, ενώ το βάρος είναι ήδη σφιχτό, και αφήνει λιγότερο χώρο για λάθη στην αυτόνομη στροφή. Αν η προσομοίωση ζητήσει περισσότερη σταθερότητα στη σκάλα, μπορούμε να πάμε στα 80 με 85.'},
+{g:'body',id:'s-wid',n:'Πλάτος στα πέλματα',v:'45',u:'cm',a:25,b:70,lo:35,hi:45,t:45,r:'από 35 έως 45 cm',
+ d:'Η απόσταση ανάμεσα στο αριστερό και το δεξί πέλμα, όταν στέκεται.',
+ k:'Ένα δοκάρι στις 45° κόβει διαγώνια το πέρασμα. Αν το ρίξουμε, χάνουμε 10 δευτερόλεπτα. '+K25,
+ f:'κλίση 15°: 2 × 42 × εφ15° = 23 cm, × 1,5 = 34 cm',
+ w:'Αυτό είναι το ελάχιστο για να μη γείρει πλάγια. Για το μέγιστο, σε ύψος 70 cm το δοκάρι αφήνει 62 έως 65 cm, ανάλογα με το πώς μετράμε το πάχος του. '+Y,
+ m:'<b>Όχι πιο στενό:</b> κάτω από 35 χάνεται το περιθώριο στην κλίση, και το χέρι όταν απλώνει στο πλάι το μικραίνει κι άλλο. <b>Όχι πιο φαρδύ:</b> με 45 μένουν 8 έως 10 cm σε κάθε πλευρά κάτω από το διαγώνιο δοκάρι, και αυτό είναι το πιο στενό σημείο για το ρομπότ.'},
+{g:'body',id:'s-hei',n:'Ύψος με διπλωμένο χέρι',v:'≤ 70',u:'cm',a:40,b:100,lo:60,hi:70,t:70,r:'από 60 έως 70 cm, το δοκάρι είναι στα 90',
+ d:'Το ψηλότερο σημείο του ρομπότ όταν περπατάει με το χέρι μαζεμένο.',
+ k:'Οριζόντιο δοκάρι 90 cm πάνω από την κορυφή του τερέν, δηλαδή από εκεί που πατάει το ρομπότ. '+K25,
+ f:'42 + 7 = 49 cm η πλάτη,  70 × συν15° + 37,5 × ημ15° = 77 cm < 90',
+ w:'Η πλάτη βρίσκεται στα 49 cm, άρα μένουν 21 για διπλωμένο χέρι και LiDAR. Όταν το σώμα γέρνει 15° μπρος ή πίσω, η μία άκρη ανεβαίνει και το ψηλότερο σημείο φτάνει στα 77. Μένουν 13 cm αέρα. '+Y,
+ m:'<b>Όχι πιο ψηλό:</b> κάθε εκατοστό παραπάνω τρώει αυτό το περιθώριο, και το διαγώνιο δοκάρι αφήνει λιγότερο πλάτος. <b>Όχι πιο χαμηλό:</b> κάτω από 60 μένουν 11 cm πάνω στην πλάτη, και δύσκολα χωράνε χέρι και LiDAR.'},
+{g:'body',id:'s-mas',n:'Συνολικό βάρος',v:'40',u:'kg, όριο 45',a:15,b:85,lo:28,hi:45,t:40,r:'από 28 έως 45 kg, ο διαγωνισμός δέχεται έως 80',
+ d:'Όλο το ρομπότ με χέρι και μπαταρία, έτοιμο για αγώνα.',
+ k:'Μέγιστο βάρος 80 kg. Μετά από reset η ομάδα το μεταφέρει. '+K25,
+ f:'(28 × 9,81 × 0,2) / (60 × 0,6) = 55 / 36 = 1,5',
+ w:'Αυτό είναι το κάτω όριο. Όταν το χέρι πατάει ένα E-stop με 60 N σε ύψος 0,6 m, το κουμπί σπρώχνει πίσω το ρομπότ και πάει να το γείρει (36). Το βάρος του το κρατάει κάτω (55). Στα 28 kg το κράτημα είναι 1,5 φορά πιο δυνατό, στα 40 kg 2,2. Το 0,2 m είναι υπόθεση, η απόσταση του κέντρου βάρους από την άκρη του πατήματος. '+Y,
+ m:'<b>Όχι λιγότερο από 40 ως στόχος:</b> τόσο βγάζουν τα μέρη όταν τα αθροίσουμε, δες παρακάτω. Αν βγει ελαφρύτερο, τόσο το καλύτερο, μέχρι τα 28. Πιο κάτω κινδυνεύει να γείρει όταν σπρώχνει. <b>Όχι πάνω από 45:</b> το γόνατο θέλει 115 N·m, και στα 47 kg ο κινητήρας των 120 δεν φτάνει. Επίσης, στο reset κάθε άτομο σηκώνει ήδη 22,5 kg.'},
+{g:'legs',id:'s-dof',n:'Βαθμοί ελευθερίας ποδιών',v:'12',u:'(3 ανά πόδι)',a:6,b:18,lo:12,hi:16,t:12,r:'12, ή 16 με ρόδες',
+ d:'Πόσες αρθρώσεις κινούνται με κινητήρα. Κάθε πόδι έχει τρεις: ισχίο πλάγια, ισχίο μπρος-πίσω, γόνατο.',
+ k:'Πατήματα 30 × 30 cm σε τρία ύψη '+K26+' Οι ρόδες στα πέλματα επιτρέπονται '+K25,
+ f:'θέση πέλματος (x, y, z) = 3 αρθρώσεις × 4 πόδια = 12',
+ w:'Για να βάλουμε το πέλμα σε οποιοδήποτε σημείο του χώρου χρειάζονται τρεις αρθρώσεις, μία για κάθε διάσταση. '+Y,
+ m:'<b>Όχι 8:</b> με δύο αρθρώσεις το πέλμα δεν πάει πλάγια, άρα ούτε διαλέγει κύβο ούτε διορθώνει ένα σπρώξιμο από το πλάι. <b>Όχι 16:</b> οι ρόδες είναι γρήγορες, αλλά φέρνουν 4 κινητήρες ακόμη στην άκρη των ποδιών και πιο δύσκολο έλεγχο. Για πρώτο ρομπότ διαλέγουμε το απλούστερο.'},
+{g:'legs',id:'s-leg',n:'Μήκος μηρού και κνήμης',v:'28',u:'cm το καθένα',a:20,b:38,lo:28,hi:30,t:28,r:'από 28 έως 30 cm, ισχίο στα 42–44 cm',
+ d:'Μηρός είναι από το ισχίο ως το γόνατο, κνήμη από το γόνατο ως το πέλμα.',
+ k:'Πρέπει να ανεβαίνει σκαλοπάτια και παλέτες 20 cm. '+K26,
+ f:'ισχίο = 0,75 × (28 + 28) = 42 cm,  42 − 25 = 17 cm',
+ w:'Υποθέτουμε στάση με το πόδι στο 75% του μήκους του, για να μπορεί και να τεντώσει και να μαζέψει. Όταν σηκώνει το πέλμα 25 cm, μένουν 17 ανάμεσα σε ισχίο και πέλμα. '+Y,
+ m:'<b>Όχι πιο κοντό:</b> με 25 + 25 το ισχίο κατεβαίνει στα 37,5 και μένουν μόνο 12,5 cm, οπότε το γόνατο πρέπει να κλείσει στις 29°. <b>Όχι πιο μακρύ:</b> με 30 + 30, στα 45 kg το γόνατο θέλει 125 N·m αντί για 115 και ξεπερνάει τον κινητήρα.'},
+{g:'legs',id:'s-lift',n:'Ανύψωση πέλματος',v:'≥ 25',u:'cm',a:5,b:40,lo:25,hi:40,t:25,r:'τουλάχιστον 25 cm',
+ d:'Πόσο ψηλά σηκώνει το πέλμα από το έδαφος σε ένα βήμα, με το σώμα στο κανονικό του ύψος.',
+ k:'Σκαλοπάτι 20 cm και παλέτες 20 cm. '+K26,
+ f:'20 εμπόδιο + 5 περιθώριο = 25 cm',
+ w:'Τα 5 cm είναι δική μας επιλογή. Καλύπτουν το λάθος της κάμερας στο ύψος, τη μισή διάμετρο του πέλματος και το σώμα που χαμηλώνει λίγο όταν φορτώνεται. '+Y,
+ m:'<b>Όχι λιγότερο:</b> στα 20 ακριβώς το πέλμα βρίσκει στην άκρη του σκαλοπατιού. <b>Όχι περισσότερο ως απαίτηση:</b> για τις παλέτες 30 cm θα θέλαμε 35, δηλαδή μακρύτερα πόδια και πιο δυνατά γόνατα. Εκεί θα σηκώνεται μαζί και το σώμα, και το αφήνουμε για δεύτερη φάση.'},
+{g:'legs',id:'s-bend',n:'Λύγισμα γονάτου',v:'35°',u:'κλειστό',a:0,b:180,lo:35,hi:160,t:35,r:'από 35° έως περίπου 160°',
+ d:'Η γωνία ανάμεσα σε μηρό και κνήμη. 180° είναι τελείως τεντωμένο πόδι.',
+ k:'Προκύπτει από το σκαλοπάτι, δεν το ορίζει ο διαγωνισμός.',
+ f:'2 × τοξημ(8,5 / 28) = 35°,  2 × τοξημ(21 / 28) = 97°',
+ w:'Η πρώτη γωνία είναι με το πέλμα σηκωμένο 25 cm, δηλαδή 17 cm από το ισχίο. Η δεύτερη είναι σε όρθια στάση. '+Y,
+ m:'<b>Όχι λιγότερο κλείσιμο:</b> αν σταματάει στις 45°, το πέλμα ανεβαίνει περίπου 20,5 cm και χάνεται το περιθώριο. <b>Όχι τελείως τέντωμα:</b> κοντά στις 180° το πόδι δεν μπορεί να σπρώξει άλλο το σώμα προς τα πάνω και ο έλεγχος δυσκολεύει, γι\' αυτό σταματάμε γύρω στις 160°. Ο κινητήρας και τα καλώδια δεν πρέπει να εμποδίζουν αυτό το εύρος.'},
+{g:'legs',id:'s-foot',n:'Μέγεθος πέλματος',v:'5',u:'cm διάμετρος',a:2,b:12,lo:4,hi:6,t:5,r:'από 4 έως 6 cm, λάστιχο',
+ d:'Το στρογγυλό λαστιχένιο άκρο που ακουμπάει στο έδαφος.',
+ k:'Πατήματα 30 × 30 cm, αφρός που βουλιάζει 10 cm και δίσκοι που γλιστράνε. '+K26,
+ f:'196 N σε 4 / 5 / 6 cm = 156 / 100 / 69 kPa',
+ w:'Είναι η πίεση όταν δύο πόδια κρατάνε 40 kg και πατάει όλη η διάμετρος. Δεν ξέρουμε πόσο σκληρός είναι ο αφρός, άρα το μέγεθος μένει εκτίμηση. '+Y,
+ m:'<b>Όχι πιο μικρό:</b> στα 4 cm η πίεση ανεβαίνει 56%, και το πέλμα σφηνώνει ευκολότερα στα κενά της παλέτας. <b>Όχι πιο μεγάλο:</b> βάρος στην άκρη του ποδιού φορτώνει τον κινητήρα σε κάθε βήμα. Το κάνουμε να ξεβιδώνει, για να δοκιμάσουμε μεγέθη.'},
+{g:'legs',id:'s-bel',n:'Κενό κάτω από την κοιλιά',v:'≥ 25',u:'cm',a:5,b:40,lo:25,hi:40,t:25,r:'τουλάχιστον 25 cm, σε όρθια στάση βγαίνουν 35',
+ d:'Η απόσταση από το κάτω μέρος του σώματος ως το έδαφος.',
+ k:'K-rails έως 15 cm '+K26+' Αφρός: βουλιάζει 10 cm και έχει εμπόδια 10 cm '+K25,
+ f:'10 βύθιση + 10 εμπόδιο + 5 περιθώριο = 25 cm',
+ w:'Σε όρθια στάση έχουμε 42 − 7 = 35 cm. Άρα το σώμα μπορεί να χαμηλώσει 10 cm για σταθερότητα και να περνάει ακόμη. '+Y,
+ m:'<b>Όχι λιγότερο:</b> αν η κοιλιά καθίσει σε δοκάρι, τα πόδια χάνουν το έδαφος και χρειάζεται reset. <b>Όχι περισσότερο ως απαίτηση:</b> ψηλότερο σώμα ανατρέπεται ευκολότερα. Η κοιλιά είναι λεία και προστατευμένη, γιατί κάποια στιγμή θα ακουμπήσει.'},
+{g:'legs',id:'s-kne',n:'Ροπή γονάτου',v:'120',u:'N·m μέγιστη',a:30,b:180,lo:115,hi:130,t:120,r:'από 115 έως 130, συνεχής τουλάχιστον 40 N·m',
+ d:'Πόσο δυνατά στρίβει ο κινητήρας του γονάτου. Μέγιστη είναι για λίγα δευτερόλεπτα, συνεχής για όλη την ώρα χωρίς να υπερθερμαίνεται.',
+ k:'Σκάλα έως 45° με σκαλοπάτι 20 cm. '+K26,
+ f:'0,7 × 40 × 9,81 × 0,248 × 1,5 = 102 N·m  (45 kg: 115)',
+ w:'Υποθέτουμε ότι ένα πίσω πόδι σηκώνει το 70% του βάρους, με το ισχίο χαμηλωμένο στα 26 cm. Τότε το γόνατο απέχει 24,8 cm από τη γραμμή της δύναμης. Το 1,5 είναι για τα δυναμικά φορτία. Για τη συνεχή, όταν δύο πόδια κρατάνε το βάρος σε όρθια στάση, θέλει 36 N·m στα 40 kg και 41 στα 45. Στο βάδισμα κάθε πόδι ξεκουράζεται τον μισό χρόνο, άρα η ενεργός τιμή πέφτει στα 26 με 29. '+Y,
+ m:'<b>Όχι λιγότερο:</b> κάτω από 115 δεν καλύπτουμε το όριο των 45 kg. <b>Όχι περισσότερο:</b> πιο δυνατός κινητήρας σημαίνει περισσότερα κιλά επί δώδεκα. <b>Προσοχή στο 70%:</b> ισχύει μόνο αν το σώμα γέρνει μπροστά, περίπου 9 cm στις 35° και 16 στις 45°. Χωρίς αυτό, στις 35° ένα πόδι μπορεί να πάρει 85%, και τότε θέλει 124. Είναι το πρώτο που ελέγχει η προσομοίωση.'},
+{g:'legs',id:'s-hip',n:'Ροπή ισχίου μπρος-πίσω',v:'120',u:'N·m μέγιστη',a:30,b:180,lo:116,hi:130,t:120,r:'από 116 έως 130 N·m',
+ d:'Η άρθρωση που κουνάει όλο το πόδι μπρος και πίσω.',
+ k:'Η ίδια σκάλα με το γόνατο. '+K26,
+ f:'0,7 × 40 × 9,81 × 0,25 × 1,5 = 103 N·m  (45 kg: 116)',
+ w:'Στη χειρότερη θέση το πέλμα πατάει 25 cm μπροστά ή πίσω από το ισχίο και κρατάει το ίδιο φορτίο με το γόνατο. '+Y,
+ m:'<b>Όχι λιγότερο:</b> το προηγούμενο 105 έφτανε για 40 kg, αλλά όχι για το όριο των 45. <b>Όχι περισσότερο:</b> με 120 μπαίνει ο ίδιος κινητήρας με το γόνατο, άρα ένα ανταλλακτικό και ένας οδηγός για όλα.'},
+{g:'legs',id:'s-abd',n:'Ροπή ισχίου πλάγια',v:'90',u:'N·m μέγιστη',a:30,b:180,lo:85,hi:120,t:90,r:'από 85 έως 120 N·m',
+ d:'Η άρθρωση που ανοίγει το πόδι προς τα έξω και κρατάει το σώμα να μη γέρνει στο πλάι.',
+ k:'Κλίση 15° στις δύσκολες ρυθμίσεις των περισσότερων πιστών. '+K26,
+ f:'196 × (0,12 × συν15° + 0,42 × ημ15°) × 1,5 = 66 N·m  (45 kg: 74)',
+ w:'Υποθέτουμε ότι το πέλμα πατάει 12 cm πιο έξω από την άρθρωση και ότι το πόδι κρατάει το μισό βάρος. Μια πλάγια ώθηση 60 N από το χέρι προσθέτει περίπου 60 × 0,6 / 2 = 18, σύνολο 84. Είναι αυστηρός υπολογισμός, γιατί βάζει μαζί το μεγάλο φορτίο και τη μεγάλη απόσταση, που σπάνια συμπίπτουν. '+Y,
+ m:'<b>Όχι λιγότερο:</b> θέλουμε να καλύπτεται το 84. <b>Όχι υποχρεωτικά 120:</b> εδώ χωράει ελαφρύτερος κινητήρας. Για τον προϋπολογισμό βάρους μετράμε παντού τον κινητήρα των 120, που είναι η βαριά περίπτωση. Αν η προσομοίωση δείξει ότι φτάνει μικρότερος, γλιτώνουμε κιλά.'},
+{g:'legs',id:'s-jsp',n:'Ταχύτητα αρθρώσεων',v:'18–20',u:'rad/s',a:5,b:30,lo:18,hi:20,t:19,r:'από 18 έως 20 rad/s',
+ d:'Πόσο γρήγορα στρίβει ο κινητήρας. 19 rad/s είναι περίπου 3 στροφές το δευτερόλεπτο.',
+ k:'Προκύπτει από το βήμα, δεν το ορίζει ο διαγωνισμός.',
+ f:'97° − 35° = 1,08 rad,  2 × 1,08 / 0,15 s = 14,5 rad/s',
+ w:'Υποθέτουμε ότι το πέλμα ανεβαίνει σε 0,15 s και κατεβαίνει σε άλλα 0,15. Το γόνατο επιταχύνει ως τη μέση και μετά φρενάρει, άρα η κορυφή είναι διπλάσια από τον μέσο όρο. '+Y,
+ m:'<b>Όχι λιγότερο:</b> βάζουμε περίπου 30% παραπάνω, γιατί ένας κινητήρας χάνει ροπή όσο πλησιάζει τη μέγιστη ταχύτητά του. <b>Όχι περισσότερο:</b> για ίδια ισχύ, περισσότερη ταχύτητα σημαίνει μικρότερη μείωση και λιγότερη ροπή, που τη χρειαζόμαστε στη σκάλα.'},
+{g:'legs',id:'s-spd',n:'Ταχύτητα ρομπότ στα εμπόδια',v:'0,5',u:'m/s',a:0,b:1.5,lo:.4,hi:.6,t:.5,r:'από 0,4 έως 0,6 m/s',
+ d:'Πόσο γρήγορα προχωράει μέσα στην πίστα. 0,5 m/s είναι αργό ανθρώπινο περπάτημα.',
+ k:'Έως 10 περάσματα σε 5 λεπτά στα προκριματικά. '+K25,
+ f:'300 s / 10 = 30 s ανά πέρασμα,  7 m / 20 s = 0,35 m/s',
+ w:'Η διαδρομή είναι περίπου 7 m. Υποθέτουμε ότι 10 από τα 30 δευτερόλεπτα φεύγουν σε στροφές και δύσκολα πατήματα. '+Y,
+ m:'<b>Όχι λιγότερο:</b> κάτω από 0,35 δεν βγαίνουν τα 10 περάσματα. Το 0,5 αφήνει περίπου 1 λεπτό συνολικά για καθυστερήσεις. <b>Όχι περισσότερο:</b> μετά τα 10 δεν υπάρχουν άλλοι πόντοι κίνησης, ενώ ένα reset κοστίζει 2 λεπτά, όσο 4 περάσματα.'},
+{g:'arm',id:'s-adf',n:'Βαθμοί ελευθερίας χεριού',v:'6',u:'+ δαγκάνα',a:3,b:8,lo:5,hi:6,t:6,r:'5 ή 6, και η δαγκάνα',
+ d:'Πόσες αρθρώσεις έχει το χέρι, χωρίς το άνοιγμα της δαγκάνας.',
+ k:'Οι στόχοι Omni κοιτάνε σε 5 διαφορετικές κατευθύνσεις. '+K26,
+ f:'3 θέση + 2 κατεύθυνση + 1 περιστροφή = 6',
+ w:'Για άξονα που μπαίνει σε τρύπα αρκούν 5, γιατί ο άξονας είναι στρογγυλός και δεν πειράζει πώς είναι γυρισμένος. Ο έκτος γυρίζει το εργαλείο και την κάμερα γύρω από τον εαυτό τους. '+Y,
+ m:'<b>Όχι 5:</b> χωρίς τον έκτο, η κάμερα και η λαβή έρχονται όπως τύχει, και σε στενό χώρο μπορεί να βρίσκουν σε τοίχο. <b>Όχι 7:</b> ένας κινητήρας ακόμη είναι βάρος, κόστος και δυσκολότερος έλεγχος, ενώ λίγη ελευθερία παραπάνω μας δίνει ήδη το σώμα που μετακινείται.'},
+{g:'arm',id:'s-rea',n:'Εμβέλεια χεριού',v:'75',u:'cm',a:40,b:110,lo:70,hi:80,t:75,r:'από 70 έως 80 cm',
+ d:'Πόσο μακριά φτάνει από τον ώμο.',
+ k:'Οι στόχοι Linear απλώνονται σε πλάτος 60 cm. Τα E-stop στον τοίχο έχουν κέντρο στα 60 cm ύψος. '+K26,
+ f:'√(45² + 48²) = 66 cm',
+ w:'Το ρομπότ στέκεται στο κέντρο με τον ώμο 45 cm από τον τοίχο. Ο ακριανός στόχος είναι 30 cm στο πλάι, και για να τον πλησιάσει από έξω ο καρπός πάει περίπου 48 cm στο πλάι. '+Y,
+ m:'<b>Όχι λιγότερο:</b> στα 66 το χέρι είναι τελείως τεντωμένο και δεν μπορεί να διορθώσει. Κρατάμε 9 cm. <b>Όχι περισσότερο:</b> η ροπή στον ώμο μεγαλώνει με το μήκος, και πάνω από 80 το διπλωμένο χέρι προεξέχει από σώμα 75 cm. Το Unitree Z1 έχει 74.'},
+{g:'arm',id:'s-awt',n:'Βάρος χεριού',v:'≤ 5',u:'kg',a:2,b:10,lo:4,hi:5,t:5,r:'από 4 έως 5 kg',
+ d:'Όλο το χέρι με τη δαγκάνα και την κάμερα.',
+ k:'Δεν υπάρχει χωριστό όριο. Μετράει στο συνολικό βάρος. '+K25,
+ f:'0,7 × 5 × 9,81 × 0,248 × 1,5 = 13 N·m στο γόνατο',
+ w:'Τα πόδια κουβαλάνε το χέρι σε κάθε βήμα. Τα 5 kg είναι το 12,5% των 40. '+Y,
+ m:'<b>Όχι περισσότερο:</b> κάθε κιλό κοστίζει 2,5 N·m στο γόνατο, και στα 45 kg μας μένουν μόνο 5. <b>Όχι πολύ λιγότερο:</b> έξι κινητήρες με ώμο 60 N·m δύσκολα πέφτουν κάτω από 4 kg. Είναι εκτίμηση, μέχρι να διαλέξουμε κινητήρες. Οι βαριοί μπαίνουν κοντά στη βάση.'},
+{g:'arm',id:'s-psh',n:'Δύναμη ώθησης',v:'60',u:'N',a:10,b:100,lo:50,hi:60,t:60,r:'από 50 έως 60 N',
+ d:'Πόσο δυνατά σπρώχνει το χέρι. 60 N είναι όσο να στηρίζεις 6 κιλά.',
+ k:'Κουμπιά E-stop με διάμετρο 4 cm. Πόση δύναμη θέλουν δεν το γράφει. '+K26,
+ f:'50 N × 1,2 = 60 N',
+ w:'Δύο κουμπιά του εμπορίου που βρήκαμε θέλουν 25 και 50 N. Παίρνουμε το πιο σκληρό και 20% παραπάνω, γιατί το χέρι δεν θα πιέσει πάντα ίσια και στο κέντρο. '+Y,
+ m:'<b>Όχι λιγότερο:</b> κάτω από 50 δεν πατάμε σίγουρα το σκληρό κουμπί. <b>Όχι περισσότερο:</b> κάθε 10 N παραπάνω ζητάνε 5,5 N·m ακόμη στον ώμο. Αν χρειαστεί, σπρώχνει και το σώμα με τα πόδια. Ρωτάμε τους διοργανωτές ποιο κουμπί έχουν.'},
+{g:'arm',id:'s-atq',n:'Ροπή ώμου, αγκώνα, καρπού',v:'60 / 30 / 10',u:'N·m',a:0,b:80,lo:10,hi:60,t:60,r:'μέγιστες τιμές, ο κύκλος είναι ο ώμος',
+ d:'Πόσο δυνατές είναι οι τρεις κύριες αρθρώσεις του χεριού.',
+ k:'Προκύπτει από τις αποστολές, δεν το ορίζει ο διαγωνισμός.',
+ f:'ώμος 60 × 0,55 + 15 = 48,  αγκώνας 60 × 0,35 + 6 = 27,  καρπός 60 × 0,12 + 0,8 = 8',
+ w:'Παίρνουμε τη χειρότερη περίπτωση, όπου η ώθηση είναι κάθετη στο χέρι. Αν σπρώχνει ίσια μπροστά, η ροπή είναι πολύ μικρότερη. Οι δεύτεροι όροι είναι το βάρος του ίδιου του χεριού. '+Y,
+ m:'<b>Όχι λιγότερο:</b> ο ώμος έχει 25% περιθώριο, ο καρπός περίπου 25% και ο αγκώνας 10%, που είναι το πιο στενό σημείο. <b>Όχι περισσότερο:</b> βαρύτεροι κινητήρες χαλάνε το όριο των 5 kg. Με το χέρι τελείως τεντωμένο στα 75 cm ο ώμος θα ήθελε 62, γι\' αυτό σπρώχνουμε με λυγισμένο αγκώνα.'},
+{g:'arm',id:'s-acc',n:'Ακρίβεια άκρου',v:'1',u:'mm',a:0,b:5,lo:.1,hi:1,t:1,r:'1 mm ή καλύτερα',
+ d:'Πόσο μακριά από το σημείο που ζητήσαμε μπορεί να βρεθεί η άκρη του χεριού.',
+ k:'Άξονας 6 mm σε τρύπα 8 mm με σπείρωμα, τουλάχιστον 25 mm βαθιά. '+K26,
+ f:'1 mm / 750 mm = 0,076° στον ώμο,  (6,6 − 6) / 2 = 0,3 mm',
+ w:'Το πρώτο δείχνει πόσο μικρό λάθος στον ώμο αρκεί για να χάσουμε 1 mm στην άκρη. Το δεύτερο είναι το περιθώριο της τρύπας, αν είναι M8. '+Y,
+ m:'<b>Όχι χειρότερο από 1 mm:</b> η βέργα πρέπει να ακουμπάει κοντά στην τρύπα για να αρχίσει να ψάχνει. <b>Όχι 0,3 mm:</b> θα ήθελε περίπου 0,02° στον ώμο, με μειωτήρες σχεδόν χωρίς τζόγο, ενώ και το σώμα κουνιέται περισσότερο από τόσο. Τη διαφορά την καλύπτουν κάμερα, ελαστικότητα και αναζήτηση με την επαφή.'},
+{g:'arm',id:'s-grp',n:'Δαγκάνα',v:'60',u:'mm άνοιγμα, 40 N',a:20,b:100,lo:50,hi:60,t:60,r:'από 50 έως 60 mm',
+ d:'Πόσο ανοίγει και πόσο σφίγγει.',
+ k:'Το εργαλείο έχει στρογγυλή λαβή 25 mm. '+K26,
+ f:'(60 − 25) / 2 = 17 mm ανά πλευρά,  2 × 0,75 × 40 = 60 N',
+ w:'Το πρώτο είναι πόσο λάθος επιτρέπεται όταν πιάνει τη λαβή. Το δεύτερο είναι η τριβή από τα δύο δάχτυλα, με υπόθεση τριβής 0,75 για λάστιχο. Φτάνει ακριβώς την ώθησή μας. '+Y,
+ m:'<b>Όχι λιγότερο:</b> αν η τριβή είναι 0,5, κρατάει μόνο 40 N. Γι\' αυτό βάζουμε και ένα στοπ πίσω από τη λαβή, να μην κρατάει μόνο η τριβή. <b>Όχι περισσότερο:</b> μεγαλύτερη δαγκάνα βαραίνει τον καρπό. Τα δάχτυλα έχουν αυλάκι σε σχήμα V, για να κεντράρουν το εργαλείο.'},
+{g:'elec',id:'s-bat',n:'Μπαταρία',v:'500',u:'Wh',a:100,b:900,lo:470,hi:550,t:500,r:'από 470 έως 550 Wh',
+ d:'Πόση ενέργεια κουβαλάει. Μια μπαταρία λάπτοπ έχει περίπου 50 με 70 Wh.',
+ k:'Η προσπάθεια στα ημιτελικά κρατάει 30 λεπτά μαζί με το στήσιμο. '+K25,
+ f:'(200 + 170 + 100) W × 0,5 h = 235 Wh,  × 2 = 470 Wh',
+ w:'200 W για την κίνηση στα 40 kg (40 × 9,81 × 0,5 m/s, με ενεργειακό κόστος μετακίνησης 1), 170 για να κρατάει το βάρος του και 100 για τα ηλεκτρονικά. Και τα τρία είναι υποθέσεις. '+Y,
+ m:'<b>Όχι λιγότερο:</b> η κατανάλωση είναι από τα πιο αβέβαια νούμερα, γι\' αυτό διπλασιάζουμε. <b>Όχι περισσότερο:</b> 500 Wh ζυγίζουν ήδη περίπου 4 kg με το κουτί. Τα χωρίζουμε σε 4 πακέτα των 125 Wh, γιατί οι αεροπορικές συνήθως δέχονται από 100 έως 160 Wh μόνο με έγκριση και έως δύο εφεδρικά ανά επιβάτη.'}
+];
+const pc=(s,x)=>Math.max(0,Math.min(100,(x-s.a)/(s.b-s.a)*100));
+document.querySelectorAll('.specs').forEach(box=>{
+  box.innerHTML=S.filter(s=>s.g===box.dataset.g).map(s=>`<article class="spec" id="${s.id}"><div class="l"><h3>${s.n}</h3><p class="v">${s.v} <small>${s.u}</small></p><div class="rng" aria-hidden="true"><i style="left:${pc(s,s.lo)}%;width:${pc(s,s.hi)-pc(s,s.lo)}%"></i><u style="left:${pc(s,s.t)}%"></u></div><p class="rl">${s.r}</p></div><dl><dt>Τι είναι</dt><dd>${s.d}</dd><dt>Ο διαγωνισμός</dt><dd>${s.k}</dd><dt>Υπολογισμός</dt><dd><span class="fx">${s.f}</span>${s.w}</dd><dt>Γιατί τόσο</dt><dd>${s.m}</dd></dl></article>`).join('');
+});
+const G=[['s-len','75 × 45 cm','μήκος × πλάτος'],['s-mas','40 kg','συνολικό βάρος'],['s-dof','12 + 6','βαθμοί ελευθερίας, πόδια και χέρι'],['s-spd','0,5 m/s','πάνω στα εμπόδια'],['s-kne','120 N·m','μέγιστη ροπή γονάτου'],['s-lift','25 cm','ανύψωση πέλματος'],['s-rea','75 cm','εμβέλεια χεριού'],['s-psh','60 N','δύναμη ώθησης']];
+$('#glance').innerHTML=G.map(g=>`<a href="#${g[0]}"><b>${g[1]}</b>${g[2]}</a>`).join('');
+const RP={body:'ΣΩΜ',legs:'ΠΟΔ',arm:'ΧΕΡ',elec:'ΗΛΕ'},rc={};
+$('#reqs').innerHTML=S.map(s=>{rc[s.g]=(rc[s.g]||0)+1;return`<tr><td><code>${RP[s.g]}-${String(rc[s.g]).padStart(2,'0')}</code></td><td><a href="#${s.id}">${s.n}</a></td><td>${s.v} ${s.u}</td><td>${s.r}</td></tr>`}).join('');
+
+const B=[['Πόδια και κινητήρες',21,C.pw],['Σκελετός',7,C.hd],['Χέρι',5,C.teal],['Μπαταρία',4,C.amber],['Ηλεκτρονικά',3,C.dim]];
+$('#bud').innerHTML=B.map(b=>`<span style="flex:${b[1]} 1 0;background:${b[2]}">${b[1]}</span>`).join('');
+$('#budkey').innerHTML=B.map(b=>`<li><i style="background:${b[2]}"></i>${b[0]}, ${b[1]} kg</li>`).join('');
+
+const P=[['Περάσματα, έως 10',10,40],['Επιθεώρηση Linear, 5 στόχοι',5,20],['Επιθεώρηση Omni, 5 στόχοι',5,20],['Αναγνώριση από το ρομπότ, 5 στόχοι',10,40],['E-stop, 5 κουμπιά',10,40]];
+$('#pts').innerHTML=P.map(p=>`<div class="pt"><span class="nm">${p[0]}</span><span class="bars"><i class="a" style="width:${p[2]/40*100}%"></i><i style="width:${p[1]/40*100}%"></i></span><span class="nums"><strong>${p[2]}</strong><br>${p[1]}</span></div>`).join('');
+
+/* ---------- σχέδιο ---------- */
+const ik=(x1,y1,x2,y2,l1,l2,side)=>{const dx=x2-x1,dy=y2-y1,d=Math.min(Math.hypot(dx,dy),l1+l2-.01),a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a))*side,D=Math.hypot(dx,dy);return[x1+a*dx/D-h*dy/D,y1+a*dy/D+h*dx/D]};
+const ln=(p,c,w,x='')=>`<path d="M${p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const jt=(p,r=7,c=C.pw)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${C.deep}" stroke="${c}" stroke-width="3"/>`;
+const tx=(x,y,t,c=C.tx,a='start',z=14)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" text-anchor="${a}">${t}</text>`;
+
+/* hero, 1 cm = 3.5 px */
+{
+  const k=3.5,X=x=>70+x*k,Y0=388,q=(x,y)=>[X(x),Y0-y*k];
+  let o='';
+  for(let i=0;i<9;i++)o+=ln([[-60+i*88,462],[130+i*40,Y0-40]],C.line,1,'opacity=".5"');
+  for(const y of[Y0-40,Y0-22,Y0+8,Y0+40])o+=ln([[0,y],[580,y]],C.line,1,'opacity=".5"');
+  o+=ln([q(-8,90),q(124,90)],C.red,2,'stroke-dasharray="7 6"')+tx(X(-8),Y0-90*k-9,'δοκάρι στα 90 cm',C.red);
+  o+=ln([q(124,0),q(124,100)],C.l2,3);
+  const leg=(hx,fx,c,w,dim)=>{const h=q(hx,42),f=q(fx,1),kn=ik(hx,42,fx,1,28,28,-1),kk=q(kn[0],kn[1]);return ln([h,kk,f],c,w)+(dim?'':jt(h)+jt(kk)+`<circle cx="${f[0]}" cy="${f[1]}" r="5" fill="${C.hd}"/>`)};
+  o+=leg(17,22,C.l2,5,1)+leg(68,62,C.l2,5,1);
+  const b=[q(0,50),q(75,50),q(75,35),q(0,35)];
+  o+=`<path d="M${b.map(p=>p.join(' ')).join('L')}Z" fill="${C.sf}" stroke="${C.hd}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  o+=ln([q(0,50),q(5,54),q(80,54),q(75,50)],C.hd,2)+ln([q(80,54),q(80,39),q(75,35)],C.hd,2);
+  o+=leg(12,8,C.hd,6)+leg(63,67,C.hd,6);
+  o+=`<rect x="${X(14)}" y="${Y0-62*k}" width="${13*k}" height="${8*k}" fill="${C.sf}" stroke="${C.hd}" stroke-width="2"/>`+tx(X(20.5),Y0-65*k,'LiDAR',C.dim,'middle',13);
+  const sh=[56,59],wr=[104,60],el=ik(sh[0],sh[1],wr[0],wr[1],35,35,1);
+  o+=ln([q(56,54),q(...sh),q(...el),q(...wr),q(112,60)],C.hd,6)+jt(q(...sh),8)+jt(q(...el),8)+jt(q(...wr),7);
+  o+=ln([q(112,60),q(113,64),q(117,64)],C.hd,3.4)+ln([q(112,60),q(113,56),q(117,56)],C.hd,3.4);
+  o+=`<rect x="${X(120)}" y="${Y0-64*k}" width="${4*k}" height="${8*k}" fill="${C.amber}"/><rect x="${X(117.5)}" y="${Y0-62*k}" width="${2.5*k}" height="${4*k}" fill="${C.red}"/>`;
+  o+=tx(X(122),Y0-67*k,'E-stop',C.amber,'end');
+  const dh=(x1,x2,y,t)=>ln([[X(x1),y-6],[X(x1),y+6]],C.pw,1.4)+ln([[X(x2),y-6],[X(x2),y+6]],C.pw,1.4)+ln([[X(x1),y],[X(x2),y]],C.pw,1.4)+tx((X(x1)+X(x2))/2,y+20,t,C.pw,'middle',15);
+  const dv=(x,y1,y2,t,a)=>ln([[X(x)-6,Y0-y1*k],[X(x)+6,Y0-y1*k]],C.pw,1.4)+ln([[X(x)-6,Y0-y2*k],[X(x)+6,Y0-y2*k]],C.pw,1.4)+ln([q(x,y1),q(x,y2)],C.pw,1.4)+tx(X(x)+(a==='end'?-9:9),Y0-(y1+y2)/2*k+5,t,C.pw,a,15);
+  o+=dh(0,75,Y0+24,'75 cm')+dv(-9,0,42,'42',"end")+dv(112,0,55,'60',"end");
+  $('#hero').innerHTML=o;
+}
+
+/* ---------- πίστα ---------- */
+const val=i=>+$('#'+i).value;
+const path=[[60,180],[60,60],[170,60],[310,180],[420,180],[420,60]];
+const seg=path.slice(1).map((p,i)=>Math.hypot(p[0]-path[i][0],p[1]-path[i][1])),tot=seg.reduce((a,b)=>a+b,0);
+const at=d=>{let i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}const t=d/seg[i],a=path[i],b=path[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI]};
+const lk=1.22,lx=27,ly=30;
+{
+  const x=v=>lx+v*lk,y=v=>ly+v*lk,r=(a,b,w,h,c)=>`<rect x="${x(a)}" y="${y(b)}" width="${w*lk}" height="${h*lk}" fill="${c}"/>`;
+  let o=r(0,0,480,240,C.sf);
+  for(const v of[120,240,360])o+=ln([[x(v),y(0)],[x(v),y(240)]],C.line,1);
+  o+=ln([[x(0),y(120)],[x(480),y(120)]],C.line,1);
+  o+=ln(path.map(p=>[x(p[0]),y(p[1])]),C.teal,2,'stroke-dasharray="3 7"');
+  o+=`<rect x="${x(0)}" y="${y(0)}" width="${480*lk}" height="${240*lk}" fill="none" stroke="${C.hd}" stroke-width="3"/>`;
+  o+=ln([[x(120),y(120)],[x(120),y(240)]],C.hd,3)+ln([[x(360),y(0)],[x(360),y(120)]],C.hd,3);
+  o+=ln([[x(6),y(120)],[x(114),y(120)]],C.red,4,'stroke-dasharray="9 8"')+ln([[x(120),y(6)],[x(120),y(114)]],C.red,4,'stroke-dasharray="9 8"');
+  o+=tx(x(134),y(21),'περάσματα 90 cm',C.red)+tx(x(60),y(236),'αρχή',C.dim,'middle')+tx(x(420),y(21),'τέλος',C.dim,'middle');
+  o+=`<circle id="turn" cx="${x(60)}" cy="${y(60)}" fill="none" stroke-dasharray="5 5" stroke-width="1.6"/><g id="bot"><rect id="botr" rx="5" fill="rgba(123,143,245,.28)" stroke-width="2.6"/><path id="both" fill="none" stroke="${C.hd}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  o+=tx(x(240),y(240)+26,'4,8 m',C.tx,'middle',15);
+  $('#lane').innerHTML=o;
+}
+const place=d=>{const[a,b,t]=at(d);$('#bot').setAttribute('transform',`translate(${lx+a*lk} ${ly+b*lk}) rotate(${t})`)};
+const calc=()=>{
+  const L=val('iL'),W=val('iW'),M=val('iM'),l=val('iK');
+  $('#oL').textContent=L+' cm';$('#oW').textContent=W+' cm';$('#oM').textContent=M+' kg';$('#oK').textContent=l+' cm';
+  const dg=Math.hypot(L,W),arm=l/100*Math.sqrt(1-(26/(2*l))**2),kn=.7*M*9.81*arm*1.5,lift=.9*l,bar=(65-W)/2,push=M*9.81*.2/36;
+  const st=(v,ok,warn)=>v<=ok?0:v<=warn?1:2,col=[C.green,C.amber,C.red];
+  const R=[
+   [n0(dg)+' cm','διαγώνιος',st(dg,101,112),['στρίβει άνετα στα 120 cm','στρίβει οριακά στα 120 cm','δεν μένει περιθώριο για στροφή']],
+   [n1(bar)+' cm','περιθώριο στο δοκάρι',st(-bar,-10,-5),['περνάει άνετα','θέλει ακρίβεια','θα το ρίξει']],
+   [n0(kn)+' N·m','ροπή γονάτου στη σκάλα',st(kn,120,140),['φτάνει κινητήρας 120','θέλει μεγαλύτερο κινητήρα','εκτός στόχου']],
+   [n0(lift)+' cm','ανύψωση πέλματος',st(-lift,-25,-20),['ανεβαίνει σκαλοπάτι 20','χωρίς περιθώριο στα 20','σκοντάφτει στα 20']],
+   [n1(M/2)+' kg','ανά άτομο στο reset',st(M,40,50),['το σηκώνουν δύο','βαρύ για δύο','θέλει περισσότερους']],
+   ['× '+n1(push),'αντοχή στην ώθηση 60 N',st(-push,-1.5,-1),['μένει στη θέση του','οριακό','γέρνει']]];
+  $('#checks').innerHTML=R.map(r=>`<div class="chk" style="--c:${col[r[2]]}"><b>${r[0]}</b><span>${r[1]}:</span> ${r[3][r[2]]}</div>`).join('');
+  const c=col[Math.max(R[0][2],R[1][2])],w=L*lk,h=W*lk,b=$('#botr');
+  b.setAttribute('x',-w/2);b.setAttribute('y',-h/2);b.setAttribute('width',w);b.setAttribute('height',h);b.setAttribute('stroke',c===C.green?C.pw:c);
+  $('#both').setAttribute('d',`M${w/2-16} -9L${w/2-7} 0L${w/2-16} 9`);
+  const t=$('#turn');t.setAttribute('r',dg*lk/2);t.setAttribute('stroke',col[R[0][2]]);
+};
+['iL','iW','iM','iK'].forEach(i=>$('#'+i).addEventListener('input',calc));
+$('#reset').addEventListener('click',()=>{for(const[i,v]of[['iL',75],['iW',45],['iM',40],['iK',28]])$('#'+i).value=v;calc()});
+calc();place(250);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let on=false,d=0,dir=1,last=0;
+  const step=t=>{if(!on)return;const dt=Math.min(50,t-last);last=t;d+=dir*dt*.05;if(d>tot){d=tot;dir=-1}if(d<0){d=0;dir=1}place(d);requestAnimationFrame(step)};
+  const io=new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!on){on=true;last=performance.now();requestAnimationFrame(step)}else if(!v)on=false});
+  io.observe($('#lane'));
+}
+
+/* ---------- σκάλα ---------- */
+const stair=()=>{
+  const A=val('iA'),H=val('iH'),Bs=val('iB'),a=A*Math.PI/180,c=Math.cos(a),s=Math.sin(a),k=2.75,x0=110,y0=418;
+  $('#oA').textContent=A+'°';$('#oH').textContent=H+' cm';$('#oB').textContent=Bs+' cm';
+  const p=(u,n)=>[x0+(u*c-n*s)*k,y0-(u*s+n*c)*k],off=H*Math.tan(a),mar=Bs/2-off,ok=mar>=3,col=ok?C.green:mar>=0?C.amber:C.red;
+  const pit=20/s,N=Math.floor(176/pit),dr=u=>((u%pit)+pit)%pit*s;let m=88,bst=99;for(let t=78;t<102;t++){const v=Math.max(dr(t-Bs/2),dr(t+Bs/2));if(v<bst){bst=v;m=t}}const ft=u=>{const q=p(u,0);return[q[0],q[1]+dr(u)*k]};let pts=[[20,y0],p(0,0)];
+  for(let i=1;i<=N;i++){const q=p(i*pit,0),r=p((i-1)*pit,0);pts.push([r[0],q[1]],q)}
+  /* η μύτη κάθε σκαλοπατιού πατάει στη γραμμή στήριξης */
+  const e=pts[pts.length-1];
+  let o=`<path d="M${pts.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}L${(e[0]+60).toFixed(1)} ${e[1].toFixed(1)}L${(e[0]+60).toFixed(1)} ${y0}Z" fill="${C.sf}" stroke="${C.l2}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const hip=25.5,legs=[[m-hip,m-Bs/2],[m+hip,m+Bs/2]];
+  o+=ln([ft(m-Bs/2),ft(m+Bs/2)],col,7,'opacity=".55"');
+  const bd=[p(m-37,H+7),p(m+37,H+7),p(m+37,H-7),p(m-37,H-7)];
+  o+=`<path d="M${bd.map(q=>q.join(' ')).join('L')}Z" fill="${C.deep}" stroke="${C.hd}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  for(const[h,f]of legs){const a0=p(h,H),b0=ft(f),kn=ik(a0[0],a0[1],b0[0],b0[1],28*k,28*k,1);o+=ln([a0,kn,b0],C.hd,5.5)+jt(p(h,H),6)+jt(kn,6)+`<circle cx="${b0[0]}" cy="${b0[1]}" r="5" fill="${C.hd}"/>`}
+  const g=p(m,H),z=p(m-off,0);
+  o+=ln([g,[z[0],z[1]+26]],col,2.4,'stroke-dasharray="6 5"')+`<circle cx="${g[0]}" cy="${g[1]}" r="8" fill="${col}"/>`;
+  o+=tx(24,40,'κέντρο βάρους: '+(mar>=0?n0(mar)+' cm μέσα':n0(-mar)+' cm έξω'),col,'start',17);
+  $('#stair').innerHTML=o;
+  const need=Math.floor((Bs/2-3)/Math.tan(a));
+  $('#stairsay').textContent=mar<0?`Ανατρέπεται προς τα πίσω. Με αυτό το άνοιγμα πελμάτων το σώμα πρέπει να κατέβει στα ${need} cm ή πιο χαμηλά.`:ok?`Στέκεται, με περιθώριο ${n0(mar)} cm. Δοκίμασε 45° ή σήκωσε το σώμα στα 42 cm, που είναι το κανονικό του ύψος.`:`Οριακό. Χαμήλωσε το σώμα στα ${need} cm ή άνοιξε περισσότερο τα πόδια.`;
+};
+['iA','iH','iB'].forEach(i=>$('#'+i).addEventListener('input',stair));stair();
+
+/* ---------- πλοήγηση ---------- */
+const links=[...document.querySelectorAll('.nav a')],secs=links.map(a=>$(a.getAttribute('href')));let cur=-1;
+const spy=()=>{const H=document.documentElement,y=scrollY+140;$('#prog').style.transform=`scaleX(${scrollY/Math.max(1,H.scrollHeight-innerHeight)})`;let n=-1;secs.forEach((s,i)=>{if(s.offsetTop<=y)n=i});if(n!==cur){cur=n;links.forEach((a,i)=>a.classList.toggle('on',i===n));if(n>=0){const a=links[n],v=a.closest('.nav');v.scrollLeft=a.offsetLeft-v.offsetLeft-40}}};
+addEventListener('scroll',spy,{passive:true});spy();
+}
+</script>
+</body>
+</html>

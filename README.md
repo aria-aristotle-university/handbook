@@ -9,6 +9,7 @@ Published at **https://aria-aristotle-university.github.io/handbook/**
 | Guide | Link | Source |
 |---|---|---|
 | Git για την ARIA (git and GitHub for all members, in Greek) | https://aria-aristotle-university.github.io/handbook/git/ | [`git/index.html`](git/index.html) |
+| Αρχικές απαιτήσεις ρομπότ (initial robot requirements for LRC 2027, in Greek) | https://aria-aristotle-university.github.io/handbook/requirements/ | [`requirements/index.html`](requirements/index.html) |
 
 ## Adding a guide
 
