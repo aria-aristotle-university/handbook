@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Τα στοιχεία του ρομπότ · ARIA</title>
+<meta name="description" content="Όλα τα μήκη, οι μάζες και οι αρθρώσεις του ρομπότ της ARIA για το LRC 2027, πάνω σε 3D μοντέλο, με σύμβαση ονομάτων και έλεγχο του τι λείπει.">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","orbit":"./lib/OrbitControls.js"}}</script>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#16202e;--mut:#5d6878;--line:#dde1e7;--acc:#e8661a;--ok:#1d8a4e;--okb:#e3f4ea;--warn:#a86a00;--warnb:#fbf0d9;--miss:#c43c3c;--missb:#fbe4e4;--navy:#24324a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);height:100vh}
+.view{position:relative;background:linear-gradient(#e9edf3,#f7f8fa);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.top{position:absolute;left:20px;top:16px;right:20px;pointer-events:none}
+.top h1{margin:0;font-size:22px;letter-spacing:-.01em}
+.top p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.top a{pointer-events:auto}
+.hint{position:absolute;left:20px;bottom:16px;color:var(--mut);font-size:12.5px;background:#ffffffcc;padding:6px 10px;border-radius:8px}
+.lbl{position:absolute;transform:translate(-50%,-50%);background:var(--acc);color:#fff;font-weight:650;font-size:13px;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px #0003}
+.side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--card)}
+.sum{padding:16px 18px 10px;border-bottom:1px solid var(--line)}
+.sum h2{margin:0 0 8px;font-size:15px}
+.bars{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-bottom:10px;gap:2px}
+.bars i{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip b{font-weight:700}
+.list{overflow:auto;flex:1;padding:4px 0 24px}
+.grp{position:sticky;top:0;background:#fafbfc;border-bottom:1px solid var(--line);padding:8px 18px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);z-index:1}
+.row{display:grid;grid-template-columns:12px 4.4em 1fr auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid #eef0f3;background:none;padding:9px 18px;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}
+.row:hover{background:#f6f8fb}
+.row[aria-current=true]{background:#fff3ea;box-shadow:inset 3px 0 0 var(--acc)}
+.sy{font:italic 700 15px/1 Cambria,Georgia,serif;color:var(--navy)}.sy sub,.sl sub,.rt sub{font-size:.72em}
+.sl{position:absolute;transform:translate(-50%,-50%);background:#24324ae0;color:#fff;border:0;border-radius:5px;font:italic 700 13px/1 Cambria,Georgia,serif;padding:3px 6px 4px;cursor:pointer;white-space:nowrap}.sl.on{background:var(--acc)}.sl:hover{background:#000}
+.tools{position:absolute;right:16px;top:16px;display:flex;gap:8px;align-items:center}.tools button,.tools label{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.rt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.rt td,.rt th{padding:5px 6px;border-top:1px solid #eef0f3;text-align:left;vertical-align:top}.rt th{font-size:12px;color:var(--mut)}.rt b{font-family:Cambria,Georgia,serif;font-style:italic}
+.dot{width:10px;height:10px;border-radius:50%}
+.rn{font-weight:560}
+.rv{max-width:16em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13.5px;text-align:right}
+.det{max-height:calc(100% - 90px);overflow:auto;z-index:5;position:absolute;right:16px;bottom:16px;width:min(440px,calc(100% - 32px));background:#fff;border-radius:12px;box-shadow:0 8px 28px #16202e26;padding:16px 18px;display:none}
+.det.on{display:block}
+.det h3{margin:0 0 2px;font-size:18px}
+.det .def{margin:0 0 10px;color:var(--mut)}
+.det table{border-collapse:collapse;width:100%;font-size:14px}
+.det td{padding:5px 0;border-top:1px solid #eef0f3;vertical-align:top}
+.det td:first-child{color:var(--mut);width:42%;padding-right:10px}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
+.st.ok{background:var(--okb);color:var(--ok)}.st.warn{background:var(--warnb);color:var(--warn)}.st.miss{background:var(--missb);color:var(--miss)}
+.det .note{margin:10px 0 0;font-size:14px}
+.x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:55vh auto;height:auto}.side{border-left:0}.list{overflow:visible}.det{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:52vh;overflow:auto}.rv{max-width:9em}.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <canvas id="c" aria-label="Το ρομπότ σε 3D. Σύρε για να το γυρίσεις, ρόδα για ζουμ."></canvas>
+    <div class="top"><h1>Τα στοιχεία του ρομπότ</h1><p>Ό,τι πρέπει να συμφωνήσουμε πριν γραφτεί YAML ή URDF · ARIA · έκδοση 0.1 · <a href="../" style="color:inherit">Handbook</a> · <a href="../requirements/" style="color:inherit">Απαιτήσεις</a></p></div>
+    <div class="hint">Σύρε για να το γυρίσεις · ρόδα για ζουμ · πάτα ένα κομμάτι ή μια γραμμή στη λίστα</div>
+    <div class="tools"><label><input type="checkbox" id="symt" checked> Σύμβολα</label><button id="rules">Σύμβαση ονομάτων</button></div>
+    <div id="syms"></div>
+    <div class="det" id="det" role="region" aria-live="polite"></div>
+  </div>
+  <aside class="side">
+    <div class="sum" id="sum"></div>
+    <div class="list" id="list"></div>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'orbit';
+
+/* ---------- Οι διαστάσεις της προσομοίωσης (robot/parameters.js και robot/model.js) ---------- */
+const P={L:.75,W:.45,l:.28,AY:.105,FR:.025,H:.42};
+const hx=(P.L-.24)/2, hipY=P.W/2-P.AY, SX=[1,1,-1,-1], SY=[1,-1,1,-1];
+const FOLD=[0,-3.1,2.9,.2,0,0], REACH=[0,0,0,0,0,0];
+const deg=r=>r*180/Math.PI, gr=(v,d=1)=>v.toFixed(d).replace('.',',');
+
+/* ---------- Σκηνή ---------- */
+const cv=document.getElementById('c'), view=document.getElementById('view');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setClearColor(0,0);
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,.01,50);
+cam.position.set(1.95,1.15,1.8);
+const ctl=new OrbitControls(cam,cv);ctl.target.set(.08,.22,.1);ctl.enableDamping=true;ctl.minDistance=.5;ctl.maxDistance=6;ctl.maxPolarAngle=Math.PI*.495;
+S.add(new THREE.HemisphereLight(0xffffff,0xb9c2cf,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(2,4,3);S.add(sun);
+const grid=new THREE.GridHelper(4,40,0xc3cad4,0xdde2e8);S.add(grid);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(2,64),new THREE.MeshBasicMaterial({color:0xeef1f5}));floor.rotation.x=-Math.PI/2;floor.position.y=-.001;S.add(floor);
+
+/* Η προσομοίωση έχει z προς τα πάνω. Η ρίζα το γυρίζει στο y-πάνω της Three.js. */
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;S.add(root);
+const COL={body:0x2b3a55,mot:0x55627a,leg:0x8494ad,arm:0x9aa9bf,sens:0x1f6fb5,bat:0x3d4f6e};
+const meshes=[];
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.15});
+function add(parent,geo,c,tag,pos=[0,0,0],rot=null,extra={}){
+  const m=new THREE.Mesh(geo,mat(c));m.position.set(...pos);if(rot)m.rotation.set(...rot);
+  m.userData={tag,base:c,...extra};parent.add(m);meshes.push(m);return m;
+}
+const box=(hx,hy,hz)=>new THREE.BoxGeometry(2*hx,2*hy,2*hz);
+const cyl=(r,h)=>new THREE.CylinderGeometry(r,r,2*h,32).rotateX(Math.PI/2); /* άξονας z, όπως στο MuJoCo */
+const sph=r=>new THREE.SphereGeometry(r,24,16);
+function cap(parent,a,b,r,c,tag,extra){
+  const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),L=d.length();
+  const m=add(parent,new THREE.CapsuleGeometry(r,L,6,16),c,tag,[0,0,0],null,extra);
+  m.position.copy(A.clone().add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;
+}
+const grp=(parent,pos=[0,0,0])=>{const g=new THREE.Group();g.position.set(...pos);parent.add(g);return g};
+
+/* Σώμα */
+const trunk=grp(root,[0,0,P.H]);
+const tb=hx-.07, nose=(P.L/2-hx+.07)/2;
+add(trunk,box(tb,.095,.07),COL.body,'trunk');
+add(trunk,box(nose,.042,.06),COL.body,'nose',[(tb+P.L/2)/2,0,0]);
+add(trunk,box(nose,.042,.06),COL.body,'tail',[-(tb+P.L/2)/2,0,0]);
+add(trunk,box(.13,.06,.026),COL.bat,'bat',[0,0,-.05]);
+add(trunk,box(.07,.06,.018),COL.bat,'elec',[-.08,0,.085]);
+add(trunk,cyl(.045,.04),COL.sens,'lidar',[-hx-.01,0,.105]);
+add(trunk,box(.008,.035,.014),COL.sens,'cam',[P.L/2+.004,0,.02]);
+add(trunk,sph(.012),0xffb000,'imu',[0,0,0]);
+
+/* Πόδια */
+const legs=[];
+const LN=['Μπροστά αριστερά','Μπροστά δεξιά','Πίσω αριστερά','Πίσω δεξιά'];
+for(let i=0;i<4;i++){
+  const s=SY[i];
+  add(trunk,cyl(.055,.028),COL.mot,'motA',[SX[i]*(hx+.085),s*P.AY,0],[0,Math.PI/2,0],{leg:i});
+  const hip=grp(trunk,[SX[i]*hx,s*P.AY,0]);
+  add(hip,cyl(.058,.026),COL.mot,'motH',[0,s*(hipY-.085),0],[Math.PI/2,0,0],{leg:i});
+  add(hip,cyl(.058,.026),COL.mot,'motK',[0,s*(hipY-.03),0],[Math.PI/2,0,0],{leg:i});
+  const th=grp(hip,[0,s*hipY,0]);
+  cap(th,[0,0,0],[0,0,-P.l],.021,COL.leg,'thigh',{leg:i});
+  add(th,cyl(.03,.02),COL.mot,'kneecap',[0,0,-P.l],[Math.PI/2,0,0],{leg:i});
+  const sh=grp(th,[0,0,-P.l]);
+  cap(sh,[0,0,0],[0,0,-P.l+.02],.014,COL.leg,'shank',{leg:i});
+  const foot=add(sh,sph(P.FR),0x30343b,'foot',[0,0,-P.l],null,{leg:i});
+  legs.push({hip,th,sh,foot});
+}
+/* Όρθια στάση: το κέντρο του πέλματος κάτω από το ισχίο, ισχίο στα 42 cm */
+const al=Math.acos((P.H-P.FR)/(2*P.l));
+legs.forEach(g=>{g.hip.rotation.x=0;g.th.rotation.y=al;g.sh.rotation.y=-2*al});
+
+/* Χέρι */
+const a1=grp(trunk,[.185,0,.07]);add(a1,cyl(.045,.04),COL.arm,'arm1',[0,0,.04]);
+const a2=grp(a1,[0,0,.10]);add(a2,cyl(.04,.045),COL.mot,'arm2',[0,0,0],[Math.PI/2,0,0]);cap(a2,[0,0,0],[.35,0,0],.02,COL.arm,'arm2');
+const a3=grp(a2,[.35,0,0]);add(a3,cyl(.034,.04),COL.mot,'arm3',[0,0,0],[Math.PI/2,0,0]);cap(a3,[0,0,0],[.28,0,0],.017,COL.arm,'arm3');
+const a4=grp(a3,[.28,0,0]);add(a4,cyl(.026,.03),COL.mot,'arm4',[0,0,0],[Math.PI/2,0,0]);
+const a5=grp(a4);cap(a5,[0,0,0],[.04,0,0],.02,COL.arm,'arm5');
+const a6=grp(a5,[.04,0,0]);add(a6,box(.014,.042,.022),COL.arm,'grip',[.015,0,0]);
+add(a6,box(.025,.006,.012),COL.arm,'grip',[.05,.02,0]);add(a6,box(.025,.006,.012),COL.arm,'grip',[.05,-.02,0]);
+add(a6,sph(.01),COL.arm,'grip',[.07,0,0]);
+const tip=grp(a6,[.08,0,0]);
+const AJ=[[a1,'z'],[a2,'y'],[a3,'y'],[a4,'y'],[a5,'z'],[a6,'x']];
+const setArm=q=>AJ.forEach(([g,ax],i)=>{g.rotation.set(0,0,0);g.rotation[ax]=q[i]});
+setArm(FOLD);
+
+/* Μάζες της προσομοίωσης σε kg, ίδιες με το model.js στα 40 kg */
+const MASS={trunk:4,nose:1.5,tail:1.5,bat:4,elec:2.1,lidar:.6,cam:.3,imu:0,motA:1.42,motH:1.42,motK:1.42,thigh:.55,shank:.33,foot:.12,kneecap:0,
+  arm1:1,arm2:1.5,arm3:1.2,arm4:.45,arm5:.35,grip:.5};
+const cnt={};meshes.forEach(m=>{const t=m.userData.tag;cnt[t]=(cnt[t]||0)+1});
+
+/* ---------- Μετρήσεις από το ίδιο το 3D μοντέλο ---------- */
+S.updateMatrixWorld(true);
+const mj=v=>({x:v.x,y:-v.z,z:v.y}); /* από Three.js πίσω σε x μπροστά, y αριστερά, z πάνω */
+const bbox=f=>{const b=new THREE.Box3();meshes.filter(f).forEach(m=>b.expandByObject(m,true));return{min:mj(b.min),max:mj(b.max),b}};
+const W=o=>mj(o.getWorldPosition(new THREE.Vector3()));
+const isBody=m=>['trunk','nose','tail','bat','elec','lidar','cam'].includes(m.userData.tag);
+function measure(){
+  S.updateMatrixWorld(true);
+  const all=bbox(()=>true), body=bbox(m=>['trunk','nose','tail'].includes(m.userData.tag)), tr=bbox(m=>m.userData.tag==='trunk');
+  const under=bbox(isBody), mot=bbox(m=>['trunk','motH','motK','motA'].includes(m.userData.tag));
+  const f0=W(legs[0].sh.children.find(m=>m.userData.tag==='foot')), f1=W(legs[1].sh.children.find(m=>m.userData.tag==='foot'));
+  const h0=W(legs[0].hip), h2=W(legs[2].hip), h1=W(legs[1].hip);
+  return {len:body.max.x-body.min.x, bw:Math.abs(tr.max.y-tr.min.y), bh:tr.max.z-tr.min.z, bwm:Math.abs(mot.max.z-mot.min.z), stack:under.max.z-under.min.z,
+    fw:f0.y-f1.y, fwo:f0.y-f1.y+2*P.FR, ht:all.max.z-all.min.z, hip:h0.z-all.min.z, bel:under.min.z-all.min.z, hsx:h0.x-h2.x, hsy:h0.y-h1.y,
+    top:all, f0,f1,h0,h1,h2};
+}
+const MS=measure();
+/* πλάτος με κινητήρες: Box3 στον άξονα y της προσομοίωσης είναι ο -z της Three.js */
+{const b=new THREE.Box3();meshes.filter(m=>['trunk','motH','motK','motA'].includes(m.userData.tag)).forEach(m=>b.expandByObject(m,true));MS.bwm=b.max.z-b.min.z}
+const topMesh=(()=>{let best=null,y=-1;meshes.forEach(m=>{const b=new THREE.Box3().setFromObject(m,true);if(b.max.y>y){y=b.max.y;best=m}});return best})();
+setArm(REACH);S.updateMatrixWorld(true);
+const sh2=W(a2), tp=W(tip), REACHV=Math.hypot(tp.x-sh2.x,tp.y-sh2.y,tp.z-sh2.z);
+setArm(FOLD);S.updateMatrixWorld(true);
+const mEach=t=>MASS[t]||0;
+const legParts=4*(mEach('motA')+mEach('motH')+mEach('motK')+mEach('thigh')+mEach('shank')+mEach('foot'));
+const skel=mEach('trunk')+mEach('nose')+mEach('tail'), armM=['arm1','arm2','arm3','arm4','arm5','grip'].reduce((s,t)=>s+mEach(t),0);
+const elecM=mEach('elec')+mEach('lidar')+mEach('cam');
+const TOTAL=legParts+skel+armM+mEach('bat')+elecM;
+
+/* ---------- Έλεγχος ---------- */
+const st=(v,lo,hi,edge=0)=>(v=Math.round(v*100)/100,v<lo-1e-9||v>hi+1e-9?'miss':(v-lo<edge||hi-v<edge?'warn':'ok'));
+const cm=v=>gr(v*100)+' cm';
+const ST={ok:'Ταιριάζει',warn:'Προσοχή',miss:'Λείπει'};
+const htS=st(MS.ht*100,0,70,2), hipS=st(MS.hip*100,42,44), belS=st(MS.bel*100,25,99), lenS=st(MS.len*100,65,90), fwS=st(MS.fw*100,35,45);
+const D=[
+ /* ---- Σώμα ---- */
+ {g:'Σώμα',id:'len',sym:'l0x',n:'Μήκος σώματος',def:'Από την πιο μπροστινή ως την πιο πίσω άκρη του σώματος, χωρίς πόδια και χέρι.',sim:cm(MS.len),req:'65 έως 90 cm, στόχος 75',s:lenS,src:'Απόφαση',who:'Mech',
+  show:{tags:['trunk','nose','tail'],line:[[-P.L/2,-.16,P.H+.07],[P.L/2,-.16,P.H+.07]]}},
+ {g:'Σώμα',id:'bw',sym:'l0y',n:'Πλάτος σώματος',def:'Το πλάτος του κουτιού του σώματος, χωρίς τους κινητήρες των ποδιών.',sim:cm(MS.bw),req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',
+  note:`Με τους κινητήρες των ισχίων το σώμα φτάνει τα ${cm(MS.bwm)}. Πρέπει να πούμε ποιο από τα δύο εννοούμε όταν λέμε «πλάτος».`,show:{tags:['trunk'],line:[[0,.095,P.H+.09],[0,-.095,P.H+.09]]}},
+ {g:'Σώμα',id:'bh',sym:'l0z',n:'Ύψος σώματος',def:'Το ύψος του κουτιού του σώματος, από τον πάτο ως το καπάκι.',sim:cm(MS.bh),req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',
+  note:`Μαζί με τη μπαταρία από κάτω και το LiDAR από πάνω φτάνει τα ${cm(MS.stack)}.`,show:{tags:['trunk'],line:[[.2,-.13,P.H-.07],[.2,-.13,P.H+.07]]}},
+ {g:'Σώμα',id:'fw',sym:'by+2·l1',n:'Πλάτος στα πέλματα',def:'Από το κέντρο του αριστερού ως το κέντρο του δεξιού πέλματος, όρθιο.',sim:cm(MS.fw),req:'35 έως 45 cm, στόχος 45',s:fwS,src:'Απόφαση',who:'Mech',
+  note:`Από εξωτερική ως εξωτερική άκρη είναι ${cm(MS.fwo)}. Γράφουμε πάντα «από κέντρο σε κέντρο».`,show:{tags:['foot'],line:[[MS.f0.x,MS.f0.y,P.FR],[MS.f1.x,MS.f1.y,P.FR]]}},
+ {g:'Σώμα',id:'ht',sym:'H',n:'Ύψος με διπλωμένο χέρι',def:'Από το έδαφος ως το ψηλότερο σημείο, όρθιο, με το χέρι μαζεμένο.',sim:cm(MS.ht),req:'Έως 70 cm, το δοκάρι είναι στα 90',s:htS,src:'Απόφαση',who:'Mech + Control',
+  note:`Περνάει, αλλά μένουν μόνο ${cm(.70-MS.ht)}. Το ψηλότερο σημείο δεν είναι το LiDAR αλλά ο καρπός του διπλωμένου χεριού.`,show:{tags:['arm4','arm5','grip','arm3'],line:[[.45,0,0],[.45,0,MS.ht]],vert:true}},
+ {g:'Σώμα',id:'hip',sym:'z0',n:'Ύψος ισχίου',def:'Από το έδαφος ως τον άξονα του ισχίου, όρθιο.',sim:cm(MS.hip),req:'42 έως 44 cm',s:hipS,src:'Απόφαση',who:'Control',
+  show:{tags:['motH'],line:[[MS.h0.x,MS.h0.y+.17,0],[MS.h0.x,MS.h0.y+.17,MS.h0.z]]}},
+ {g:'Σώμα',id:'bel',n:'Κενό κάτω από την κοιλιά',def:'Από το έδαφος ως το χαμηλότερο σημείο του σώματος, όρθιο. Εδώ είναι η μπαταρία.',sim:cm(MS.bel),req:'Τουλάχιστον 25 cm',s:belS,src:'Απόφαση',who:'Mech',
+  show:{tags:['bat'],line:[[0,0,0],[0,0,MS.bel]]}},
+ {g:'Σώμα',id:'hsx',sym:'bx',n:'Απόσταση ισχίων μπρος-πίσω',def:'Από τον άξονα του μπροστινού ως τον άξονα του πίσω ισχίου.',sim:cm(MS.hsx),req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',
+  note:'Αυτή ορίζει πόσο ανοίγουν τα πέλματα στη σκάλα. Η σελίδα requirements τη χρησιμοποιεί στο σχέδιο της σκάλας, αλλά δεν τη γράφει ως απαίτηση.',show:{tags:['motA'],line:[[MS.h0.x,.3,MS.h0.z],[MS.h2.x,.3,MS.h2.z]]}},
+ {g:'Σώμα',id:'hsy',sym:'by',n:'Απόσταση ισχίων πλάι',def:'Από τον άξονα του αριστερού ως τον άξονα του δεξιού πλάγιου ισχίου.',sim:cm(MS.hsy),req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',
+  show:{tags:['motA'],line:[[MS.h0.x+.12,MS.h0.y,MS.h0.z+.08],[MS.h1.x+.12,MS.h1.y,MS.h1.z+.08]]}},
+ {g:'Σώμα',id:'mass',sym:'M',n:'Συνολικό βάρος',def:'Όλο το ρομπότ, με χέρι και μπαταρία, έτοιμο για αγώνα.',sim:gr(TOTAL)+' kg',req:'28 έως 45 kg, στόχος 40',s:st(TOTAL,28,45),src:'Από το CAD',who:'Όλοι',
+  note:`Πόδια και κινητήρες ${gr(legParts)} (στόχος 21) · σκελετός ${gr(skel)} (7) · χέρι ${gr(armM)} (5) · μπαταρία ${gr(mEach('bat'))} (4) · ηλεκτρονικά ${gr(elecM)} (3) kg. Όλα ταιριάζουν με τον πίνακα των requirements. Με τα σύμβολα: M = m0 + 4·(m1 + m2 + m3 + m4) + mA1 + … + mA6.`,show:{tags:'all'}},
+ {g:'Σώμα',id:'axes',sym:'x y z',n:'Αρχή και άξονες',def:'Πού είναι το σημείο (0, 0, 0) του ρομπότ και προς τα πού δείχνουν οι άξονες.',sim:'Κέντρο σώματος · x μπροστά, y αριστερά, z πάνω',req:'Δεν έχει συμφωνηθεί',s:'miss',src:'Απόφαση',who:'Όλοι',
+  note:'Αυτή είναι η σύμβαση του ROS (REP 103). Προτείνουμε να την κρατήσουμε όλοι, για να μη γίνονται μετατροπές.',show:{axes:true,tags:['imu']}},
+ /* ---- Πόδια ---- */
+ {g:'Πόδια',id:'l1',sym:'l1',n:'Μήκος ισχίου',def:'Κομμάτι 1. Από τον άξονα του πλάγιου ισχίου (άρθρωση 1) ως τον άξονα του ισχίου μπρος-πίσω (άρθρωση 2), στο πλάι.',sim:cm(hipY),req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',
+  note:'Μαζί με το by βγάζει το πλάτος στα πέλματα: by + 2·l1 = 21 + 24 = 45 cm.',show:{tags:['motH','motK'],leg:1,seg:()=>[legs[1].hip,legs[1].th]}},
+ {g:'Πόδια',id:'thigh',sym:'l2',n:'Μήκος μηρού',def:'Κομμάτι 2. Από τον άξονα του ισχίου ως τον άξονα του γονάτου.',sim:cm(P.l),req:'28 έως 30 cm',s:'ok',src:'Απόφαση',who:'Mech',show:{tags:['thigh'],leg:1,seg:()=>[legs[1].th,legs[1].sh]}},
+ {g:'Πόδια',id:'shank',sym:'l3',n:'Μήκος κνήμης',def:'Κομμάτι 3. Από τον άξονα του γονάτου ως το κέντρο του πέλματος.',sim:cm(P.l),req:'28 έως 30 cm',s:'ok',src:'Απόφαση',who:'Mech',
+  note:'Αν μετρηθεί ως την άκρη του πέλματος, γίνεται 30,5 cm. Γι\' αυτό γράφουμε «ως το κέντρο».',show:{tags:['shank'],leg:1,seg:()=>[legs[1].sh,legs[1].foot]}},
+ {g:'Πόδια',id:'foot',sym:'r4',n:'Ακτίνα πέλματος',def:'Η ακτίνα του στρογγυλού λαστιχένιου πέλματος, του κομματιού 4.',sim:cm(P.FR),req:'2 έως 3 cm (διάμετρος 4 έως 6)',s:'ok',src:'Απόφαση',who:'Mech',note:'Διάμετρος 5 cm. Γράφουμε ακτίνα, γιατί αυτή μπαίνει στους υπολογισμούς.',show:{tags:['foot'],leg:1}},
+ {g:'Πόδια',id:'knee',sym:'q3',n:'Όρια γονάτου',def:'Πόσο στρίβει η άρθρωση 3. Το q3 είναι 0 με το πόδι τεντωμένο· η γωνία ανάμεσα σε μηρό και κνήμη είναι 180° − |q3|.',sim:`${Math.round(-deg(2.531))}° έως ${Math.round(-deg(.349))}° (λύγισμα ${Math.round(180-deg(2.531))}° έως ${Math.round(180-deg(.349))}°)`,req:'35° έως περίπου 160°',s:'ok',src:'Απόφαση',who:'Mech',show:{tags:['kneecap'],joint:()=>[legs[1].sh,'y']}},
+ {g:'Πόδια',id:'hipr',sym:'q2',n:'Όρια ισχίου μπρος-πίσω',def:'Πόσο μπορεί να στρίψει ο μηρός μπρος και πίσω.',sim:`${Math.round(deg(-1.6))}° έως ${Math.round(deg(3.4))}°`,req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',
+  note:'Στην προσομοίωση δεν υπάρχει σκελετός να το σταματήσει. Στο πραγματικό ρομπότ το όριο το βάζει το σχέδιο.',show:{tags:['motH'],joint:()=>[legs[1].th,'y']}},
+ {g:'Πόδια',id:'abdr',sym:'q1',n:'Όρια ισχίου πλάγια',def:'Πόσο μπορεί να ανοίξει το πόδι προς τα έξω και προς τα μέσα.',sim:'−46° έως 46°',req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['motA'],joint:()=>[legs[1].hip,'x']}},
+ {g:'Πόδια',id:'zero',sym:'q = 0',n:'Γωνία μηδέν και φορά',def:'Πού είναι το 0 κάθε άρθρωσης και ποια φορά είναι θετική.',sim:'Όλες στο 0: πόδι ίσιο προς τα κάτω',req:'Δεν έχει συμφωνηθεί',s:'miss',src:'Απόφαση',who:'Όλοι',
+  note:'Αν κάθε πρόγραμμα το ορίζει αλλιώς, η ίδια εντολή λυγίζει το γόνατο ανάποδα. Προτείνουμε: θετικό με τον κανόνα του δεξιού χεριού γύρω από τους άξονες του ρομπότ.',show:{tags:['motA','motH','kneecap'],axes:true}},
+ {g:'Πόδια',id:'order',sym:'q1 q2 q3',n:'Αρθρώσεις ανά πόδι',def:'Πόσες και με ποια σειρά από το σώμα προς το πέλμα.',sim:'3: πλάγιο ισχίο, ισχίο, γόνατο',req:'12 συνολικά, 3 ανά πόδι',s:'ok',src:'Απόφαση',who:'Mech',show:{tags:['motA','motH','motK'],leg:1}},
+ {g:'Πόδια',id:'kmot',n:'Θέση κινητήρα γονάτου',def:'Πού κάθεται ο κινητήρας που κινεί το γόνατο.',sim:'Στο ισχίο, δίπλα στον κινητήρα του ισχίου',req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',
+  note:'Έτσι το πόδι είναι ελαφρύ και κινείται γρήγορα, αλλά χρειάζεται ιμάντα ή ράβδο ως το γόνατο. Αλλάζει τις μάζες όλου του ποδιού.',show:{tags:['motK']}},
+ {g:'Πόδια',id:'tk',sym:'τ3',n:'Ροπή γονάτου',def:'Η μέγιστη ροπή του κινητήρα του γονάτου, για λίγα δευτερόλεπτα.',sim:'120 N·m',req:'115 έως 130 N·m',s:'ok',src:'Κινητήρας',who:'Electronics',show:{tags:['motK']}},
+ {g:'Πόδια',id:'th',sym:'τ2',n:'Ροπή ισχίου μπρος-πίσω',def:'Η μέγιστη ροπή του κινητήρα που κουνάει το πόδι μπρος-πίσω.',sim:'120 N·m',req:'116 έως 130 N·m',s:'ok',src:'Κινητήρας',who:'Electronics',show:{tags:['motH']}},
+ {g:'Πόδια',id:'ta',sym:'τ1',n:'Ροπή ισχίου πλάγια',def:'Η μέγιστη ροπή του κινητήρα που ανοίγει το πόδι στο πλάι.',sim:'90 N·m',req:'85 έως 120 N·m',s:'ok',src:'Κινητήρας',who:'Electronics',show:{tags:['motA']}},
+ {g:'Πόδια',id:'cont',sym:'τ3 συν.',n:'Συνεχής ροπή γονάτου',def:'Η ροπή που αντέχει ο κινητήρας όλη την ώρα, χωρίς να ζεσταθεί.',sim:'Δεν υπάρχει στο μοντέλο',req:'Τουλάχιστον 40 N·m',s:'miss',src:'Κινητήρας',who:'Electronics',
+  note:'Η προσομοίωση αφήνει τον κινητήρα να δίνει 120 N·m για πάντα. Χρειάζεται όριο θερμοκρασίας ή μέσης ροπής.',show:{tags:['motK']}},
+ {g:'Πόδια',id:'jsp',sym:'q̇ max',n:'Ταχύτητα αρθρώσεων',def:'Πόσο γρήγορα μπορεί να στρίψει ο κινητήρας.',sim:'Χωρίς όριο',req:'18 έως 20 rad/s',s:'miss',src:'Κινητήρας',who:'Electronics',
+  note:'Χωρίς όριο, η προσομοίωση μπορεί να δείχνει κινήσεις που ο πραγματικός κινητήρας δεν προλαβαίνει.',show:{tags:['motA','motH','motK']}},
+ {g:'Πόδια',id:'mm',n:'Μάζα κινητήρα',def:'Πόσο ζυγίζει κάθε κινητήρας μαζί με το κιβώτιο.',sim:'1,42 kg × 12',req:'Εκτίμηση από τον RobStride 04',s:'warn',src:'Κινητήρας',who:'Electronics',show:{tags:['motA','motH','motK']}},
+ {g:'Πόδια',id:'rot',n:'Αδράνεια ρότορα',def:'Πόσο αντιστέκεται ο ίδιος ο κινητήρας στο να επιταχύνει. Εξαρτάται από τη μετάδοση.',sim:'0,03 kg·m² (εκτίμηση)',req:'Από το φύλλο του κινητήρα',s:'warn',src:'Κινητήρας',who:'Electronics',show:{tags:['motA','motH','motK']}},
+ {g:'Πόδια',id:'damp',n:'Τριβή αρθρώσεων',def:'Πόσο φρενάρει μόνη της κάθε άρθρωση όταν κινείται.',sim:'0,4 N·m·s/rad (εκτίμηση)',req:'Μέτρηση στον πάγκο δοκιμών',s:'warn',src:'Μέτρηση',who:'Control',show:{tags:['motA','motH','kneecap']}},
+ {g:'Πόδια',id:'mu',n:'Τριβή πέλματος',def:'Πόσο κολλάει το πέλμα στο ξύλο της πίστας.',sim:'μ = 0,8 (εκτίμηση)',req:'Τουλάχιστον 0,22, λάστιχο',s:'warn',src:'Μέτρηση',who:'Mech',
+  note:'Το 0,8 είναι υπόθεση. Το μετράμε με το πραγματικό λάστιχο πάνω σε κόντρα πλακέ.',show:{tags:['foot']}},
+ /* ---- Χέρι ---- */
+ {g:'Χέρι',id:'abase',sym:'ax az',n:'Θέση βάσης χεριού',def:'Πού βιδώνει το χέρι, μετρημένο από το κέντρο του σώματος.',sim:'18,5 cm μπροστά, 7 cm πάνω',req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['arm1'],line:[[0,0,P.H+.07],[.185,0,P.H+.07]]}},
+ {g:'Χέρι',id:'lA1',sym:'lA1',n:'Ύψος ώμου',def:'Κομμάτι A1. Από τη βάση (άρθρωση A1) ως τον άξονα του ώμου (άρθρωση A2).',sim:'10 cm',req:'Δεν ορίζεται, μόνο η εμβέλεια',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['arm1'],pose:'reach',seg:()=>[a1,a2]}},
+ {g:'Χέρι',id:'au',sym:'lA2',n:'Μήκος βραχίονα',def:'Κομμάτι A2. Από τον άξονα του ώμου (A2) ως τον άξονα του αγκώνα (A3).',sim:'35 cm',req:'Δεν ορίζεται, μόνο η εμβέλεια',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['arm2'],pose:'reach',seg:()=>[a2,a3]}},
+ {g:'Χέρι',id:'af',sym:'lA3',n:'Μήκος πήχη',def:'Κομμάτι A3. Από τον άξονα του αγκώνα (A3) ως τον άξονα του καρπού (A4).',sim:'28 cm',req:'Δεν ορίζεται, μόνο η εμβέλεια',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['arm3'],pose:'reach',seg:()=>[a3,a4]}},
+ {g:'Χέρι',id:'lA5',sym:'lA5',n:'Μήκος καρπού',def:'Από τον άξονα του καρπού (αρθρώσεις A4 και A5, στο ίδιο σημείο) ως την άρθρωση A6.',sim:'4 cm',req:'Δεν ορίζεται, μόνο η εμβέλεια',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['arm4','arm5'],pose:'reach',seg:()=>[a5,a6]}},
+ {g:'Χέρι',id:'lA6',sym:'lA6',n:'Μήκος δαγκάνας',def:'Από την άρθρωση A6 ως την άκρη της δαγκάνας.',sim:'8 cm',req:'Δεν ορίζεται, μόνο η εμβέλεια',s:'miss',src:'Απόφαση',who:'Mech',note:'Οι αρθρώσεις A4 και A5 είναι στο ίδιο σημείο, γι\' αυτό δεν υπάρχει lA4.',show:{tags:['grip'],pose:'reach',seg:()=>[a6,tip]}},
+ {g:'Χέρι',id:'reach',sym:'R',n:'Εμβέλεια',def:'Από τον άξονα του ώμου ως την άκρη της δαγκάνας, τεντωμένο.',sim:cm(REACHV),req:'70 έως 80 cm, στόχος 75',s:st(REACHV*100,70,80),src:'Απόφαση',who:'Mech',
+  show:{tags:['arm2','arm3','arm4','arm5','grip'],pose:'reach',line:[[sh2.x,sh2.y-.07,sh2.z+.06],[tp.x,tp.y-.07,tp.z+.06]]}},
+ {g:'Χέρι',id:'adof',sym:'qA1…6',n:'Αρθρώσεις χεριού',def:'Πόσες αρθρώσεις έχει, χωρίς το άνοιγμα της δαγκάνας.',sim:'6',req:'5 ή 6',s:'ok',src:'Απόφαση',who:'Mech',show:{tags:['arm1','arm2','arm3','arm4','arm5','grip']}},
+ {g:'Χέρι',id:'awt',sym:'MA',n:'Βάρος χεριού',def:'Όλο το χέρι, με δαγκάνα και κάμερα.',sim:gr(armM)+' kg',req:'4 έως 5 kg',s:st(armM,4,5,.15),src:'Από το CAD',who:'Mech',
+  note:'Ακριβώς στο όριο. Ό,τι προστεθεί, π.χ. η κάμερα του καρπού που λείπει, το ξεπερνάει.',show:{tags:['arm1','arm2','arm3','arm4','arm5','grip']}},
+ {g:'Χέρι',id:'atq',sym:'τA2–4',n:'Ροπές ώμου, αγκώνα, καρπού',def:'Η μέγιστη ροπή των τριών κύριων αρθρώσεων.',sim:'60 / 30 / 10 N·m',req:'60 / 30 / 10 N·m',s:'ok',src:'Κινητήρας',who:'Electronics',show:{tags:['arm2','arm3','arm4']}},
+ {g:'Χέρι',id:'alim',sym:'qA1…6',n:'Όρια αρθρώσεων χεριού',def:'Πόσο στρίβει κάθε άρθρωση του χεριού.',sim:'Βάση ±160°, ώμος −183° έως 74°, αγκώνας 0° έως 178°',req:'Δεν ορίζεται',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['arm1','arm2','arm3','arm4']}},
+ {g:'Χέρι',id:'grip',n:'Δαγκάνα',def:'Πόσο ανοίγει και πόσο σφίγγει.',sim:'Σταθερά δάχτυλα, κενό 2,8 cm',req:'50 έως 60 mm, 40 N',s:'miss',src:'Απόφαση',who:'Mech',
+  note:'Στην προσομοίωση η δαγκάνα δεν ανοίγει. Για το E-stop αρκεί, για να πιάσει κάτι όχι.',show:{tags:['grip']}},
+ {g:'Χέρι',id:'fold',n:'Διπλωμένη στάση',def:'Οι γωνίες του χεριού όταν το ρομπότ περπατάει.',sim:'Βραχίονας προς τα πίσω, πήχης μπροστά',req:'Δεν έχει συμφωνηθεί',s:'miss',src:'Απόφαση',who:'Mech + Control',
+  note:'Από αυτή βγαίνει το συνολικό ύψος. Τώρα ο καρπός είναι το ψηλότερο σημείο του ρομπότ.',show:{tags:['arm2','arm3','arm4','arm5','grip']}},
+ /* ---- Αισθητήρες ---- */
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'lidar',n:'LiDAR',def:'Τι είδους είναι και πού μπαίνει.',sim:'2D, πίσω πάνω στο σώμα',req:'3D, μπροστά',s:'warn',src:'Απόφαση',who:'Electronics',
+  note:'Η προσομοίωση και τα requirements διαφέρουν. Πρέπει να αποφασιστεί πού μπαίνει, και μετά να αλλάξει όποιο είναι λάθος.',show:{tags:['lidar']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'fcam',n:'Κάμερα βάθους μπροστά',def:'Η κάμερα που βλέπει ο χειριστής και η αυτονομία.',sim:'Στη μύτη, 640 × 480, 60°',req:'Ναι, μπροστά',s:'warn',src:'Απόφαση',who:'Electronics',
+  note:'Υπάρχει στην προσομοίωση, αλλά δίνει μόνο εικόνα χρώματος, όχι βάθος.',show:{tags:['cam']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'rcam',n:'Κάμερα βάθους πίσω',def:'Για να κινείται με την όπισθεν χωρίς στροφή.',sim:'Δεν υπάρχει',req:'Ναι, πίσω',s:'miss',src:'Απόφαση',who:'Electronics',show:{tags:['tail']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'wcam',n:'Κάμερα καρπού',def:'Για την επιθεώρηση στόχων και για να οδηγεί το χέρι.',sim:'Δεν υπάρχει',req:'Ναι, στον καρπό',s:'miss',src:'Απόφαση',who:'Electronics',show:{tags:['grip']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'imu',n:'IMU',def:'Ο αισθητήρας που μετράει κλίση και επιτάχυνση του σώματος.',sim:'Στο κέντρο του σώματος',req:'Ναι',s:'ok',src:'Απόφαση',who:'Electronics',note:'Η ακριβής θέση του πρέπει να γραφτεί, γιατί ο controller τη χρησιμοποιεί.',show:{tags:['imu']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'touch',n:'Επαφή πελμάτων',def:'Αισθητήρες που λένε αν το πέλμα πατάει.',sim:'Σε όλα τα πέλματα',req:'Ναι',s:'ok',src:'Απόφαση',who:'Electronics',show:{tags:['foot']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'bat',n:'Μπαταρία',def:'Χωρητικότητα, βάρος και θέση.',sim:'4 kg, κάτω στο κέντρο',req:'500 Wh, περίπου 4 kg',s:'ok',src:'Απόφαση',who:'Electronics',note:'Η θέση της αλλάζει το κέντρο βάρους όλου του ρομπότ. Κάτω στο κέντρο είναι το καλύτερο για ισορροπία.',show:{tags:['bat']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'elec',n:'Υπολογιστής και ηλεκτρονικά',def:'Υπολογιστής, κάμερες, LiDAR, τροφοδοσία και καλώδια.',sim:gr(elecM)+' kg',req:'Περίπου 3 kg',s:'ok',src:'Από το CAD',who:'Electronics',show:{tags:['elec','lidar','cam']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'hand',n:'Λαβές και σημείο ανάρτησης',def:'Για να το σηκώνουμε και να δένεται με σκοινί ασφαλείας.',sim:'Δεν υπάρχουν',req:'Ναι, δύο λαβές και ένα σημείο',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['trunk']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'stop',n:'Κουμπί διακοπής',def:'Κόκκινο κουμπί πάνω στο ρομπότ που κόβει τους κινητήρες.',sim:'Δεν υπάρχει',req:'Ναι',s:'miss',src:'Απόφαση',who:'Electronics',show:{tags:['trunk']}},
+];
+/* ---- Από το CAD: για κάθε κομμάτι μάζα, κέντρο βάρους και αδράνεια ---- */
+const m0=skel+mEach('bat')+elecM+4*mEach('motA');
+const CAD=[['m0','cbody','Σώμα (κομμάτι 0)',['trunk','nose','tail','bat','elec','lidar','cam','motA','imu'],m0,'Ό,τι είναι βιδωμένο στο σώμα: σκελετός, μπαταρία, ηλεκτρονικά και οι 4 κινητήρες του πλάγιου ισχίου.'],
+ ['m1','chip','Ισχίο (κομμάτι 1)',['motH','motK'],mEach('motH')+mEach('motK'),'Οι κινητήρες του ισχίου και του γονάτου, που κουνιούνται μαζί με την άρθρωση 1.'],
+ ['m2','cthigh','Μηρός (κομμάτι 2)',['thigh','kneecap'],mEach('thigh')],['m3','cshank','Κνήμη (κομμάτι 3)',['shank'],mEach('shank')],['m4','cfoot','Πέλμα (κομμάτι 4)',['foot'],mEach('foot')],
+ ['mA1','ca1','Βάση χεριού (A1)',['arm1'],1],['mA2','ca2','Βραχίονας (A2)',['arm2'],1.5],['mA3','ca3','Πήχης (A3)',['arm3'],1.2],['mA4','ca4','Καρπός, πρώτο κομμάτι (A4)',['arm4'],.45],['mA5','ca5','Καρπός, δεύτερο κομμάτι (A5)',['arm5'],.35],['mA6','ca6','Δαγκάνα (A6)',['grip'],.5]];
+CAD.forEach(([sym,id,n,tags,m,what])=>D.push({g:'Από το CAD',sym,id,n,def:(what?what+' ':'')+`Δέκα αριθμοί: μάζα ${sym} (1), κέντρο βάρους c${sym.slice(1)} (3) και ροπή αδράνειας I${sym.slice(1)} (6).`,
+  sim:gr(m,2)+' kg',req:'Από το CAD, με σωστά υλικά',s:'warn',src:'Από το CAD',who:'Mech',
+  note:'Τώρα η μάζα είναι δική μας εκτίμηση, και το κέντρο βάρους και η αδράνεια βγαίνουν σαν το κομμάτι να ήταν συμπαγές κουτί ή κύλινδρος.',show:{tags}}));
+const TAG2ROW={trunk:'len',nose:'len',tail:'len',motA:'abdr',motH:'hipr',motK:'kmot',kneecap:'knee',thigh:'thigh',shank:'shank',foot:'foot',arm1:'lA1',arm2:'au',arm3:'af',arm4:'lA5',arm5:'lA5',grip:'lA6',lidar:'lidar',cam:'fcam',imu:'imu',bat:'bat',elec:'elec'};
+
+/* ---------- Λίστα ---------- */
+const fs=s=>!s?'':/^[a-zτrqmlbIcM][A0-9xyz]{1,3}$/.test(s)?s[0]+'<sub>'+s.slice(1)+'</sub>':s.replace(/([a-zτq])(A?\d[xyz]?)/g,'$1<sub>$2</sub>').replace(/\bb([xyz])/g,'b<sub>$1</sub>');
+const COLS={ok:'var(--ok)',warn:'var(--warn)',miss:'var(--miss)'};
+const n={ok:0,warn:0,miss:0};D.forEach(d=>n[d.s]++);
+let filter='all',sel=null;
+const sumEl=document.getElementById('sum'),listEl=document.getElementById('list'),det=document.getElementById('det');
+function drawSum(){
+  const tot=D.length;
+  sumEl.innerHTML=`<h2>${tot} στοιχεία · ${n.ok} ταιριάζουν, ${n.warn} θέλουν προσοχή, ${n.miss} λείπουν</h2>
+  <div class="bars" aria-hidden="true"><i style="flex:${n.ok};background:var(--ok)"></i><i style="flex:${n.warn};background:#d9a33a"></i><i style="flex:${n.miss};background:var(--miss)"></i></div>
+  <div class="chips">${[['all','Όλα',tot],['miss','Λείπουν',n.miss],['warn','Προσοχή',n.warn],['ok','Ταιριάζουν',n.ok]].map(([k,t,c])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${t} <b>${c}</b></button>`).join('')}</div>`;
+  sumEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.f;drawSum();drawList()});
+}
+function drawList(){
+  let h='',last='';
+  D.filter(d=>filter==='all'||d.s===filter).forEach(d=>{
+    if(d.g!==last){h+=`<div class="grp">${d.g}</div>`;last=d.g}
+    h+=`<button class="row" data-id="${d.id}" aria-current="${sel===d.id}"><span class="dot" style="background:${COLS[d.s]}" title="${ST[d.s]}"></span><span class="sy">${fs(d.sym)}</span><span class="rn">${d.n}</span><span class="rv">${d.sim}</span></button>`;
+  });
+  listEl.innerHTML=h;
+  listEl.querySelectorAll('.row').forEach(b=>b.onclick=()=>pick(b.dataset.id,false));
+}
+
+/* ---------- Επισήμανση στο 3D ---------- */
+const HL=new THREE.Color(0xe8661a);
+let dimLine=null,axes=null,label=null,labelPos=null;
+function clearShow(){
+  meshes.forEach(m=>{m.material.color.setHex(m.userData.base);m.material.emissive.setHex(0);m.material.transparent=false;m.material.opacity=1;m.material.depthWrite=true;m.material.needsUpdate=true});
+  if(dimLine){S.remove(dimLine);dimLine=null}if(axes){trunk.remove(axes);axes=null}
+  if(label){label.remove();label=null}
+}
+const arr=o=>{const w=W(o);return[w.x,w.y,w.z]};
+const toW=p=>new THREE.Vector3(p[0],p[2],-p[1]);
+function showDim(a,b,txt){
+  const A=toW(a),B=toW(b),g=new THREE.Group();
+  const lm=new THREE.LineBasicMaterial({color:0xe8661a,depthTest:false});
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([A,B]),lm));
+  const d=B.clone().sub(A).normalize();
+  for(const P0 of [A,B]){const e=new THREE.Mesh(new THREE.SphereGeometry(.009,12,8),new THREE.MeshBasicMaterial({color:0xe8661a,depthTest:false}));e.position.copy(P0);e.renderOrder=10;g.add(e)}
+  g.children.forEach(c=>c.renderOrder=10);S.add(g);dimLine=g;
+  label=document.createElement('div');label.className='lbl';label.textContent=txt;view.appendChild(label);labelPos=A.clone().add(B).multiplyScalar(.5);
+}
+function show(d){
+  clearShow();
+  setArm(d.show.pose==='reach'?REACH:FOLD);
+  const tags=d.show.tags;
+  if(tags!=='all')meshes.forEach(m=>{
+    const on=tags.includes(m.userData.tag)&&(d.show.leg===undefined||m.userData.leg===undefined||m.userData.leg===d.show.leg);
+    if(on){m.material.color.copy(HL);m.material.emissive.setHex(0x5a2000)}else{m.material.transparent=true;m.material.opacity=.18;m.material.depthWrite=false;m.material.needsUpdate=true}
+  });
+  S.updateMatrixWorld(true);
+  if(d.show.line)showDim(d.show.line[0],d.show.line[1],d.sim);
+  if(d.show.seg){const[o1,o2]=d.show.seg();showDim(arr(o1),arr(o2),d.sim)}
+  if(d.show.joint){const[o,ax]=d.show.joint(),c=o.getWorldPosition(new THREE.Vector3()),u=new THREE.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).transformDirection(o.matrixWorld).multiplyScalar(.16);
+    const A=c.clone().sub(u),B=c.clone().add(u);showDim([A.x,-A.z,A.y],[B.x,-B.z,B.y],d.sim)}
+  if(d.show.axes){axes=new THREE.AxesHelper(.3);axes.material.depthTest=false;axes.renderOrder=11;trunk.add(axes)}
+}
+function pick(id,fromModel){
+  const d=D.find(x=>x.id===id);if(!d)return;
+  sel=id;if(fromModel&&filter!=='all'&&d.s!==filter){filter='all';drawSum()}
+  drawList();show(d);
+  const want=d.show.pose==='reach'?[.32,.42,0]:[.08,.22,.1];if(Math.abs(ctl.target.x-want[0])>.1)ctl.target.set(...want);
+  const r=listEl.querySelector(`[data-id="${id}"]`);if(r&&fromModel)r.scrollIntoView({block:'center',behavior:'smooth'});
+  det.className='det on';
+  det.innerHTML=`<button class="x" aria-label="Κλείσιμο">×</button><h3>${d.n}</h3><p class="def">${d.def}</p><table>
+  ${d.sym?`<tr><td>Σύμβολο</td><td class="sy">${fs(d.sym)}</td></tr>`:''}<tr><td>Στην προσομοίωση</td><td><b>${d.sim}</b></td></tr><tr><td>Στα requirements</td><td>${d.req}</td></tr>
+  <tr><td>Έλεγχος</td><td><span class="st ${d.s}">${ST[d.s]}</span></td></tr><tr><td>Από πού βγαίνει</td><td>${d.src}</td></tr><tr><td>Ποιος το δίνει</td><td>${d.who}</td></tr></table>${d.note?`<p class="note">${d.note}</p>`:''}`;
+  det.querySelector('.x').onclick=()=>{det.className='det';sel=null;clearShow();setArm(FOLD);drawList()};
+}
+/* ---------- Σύμβολα πάνω στο ρομπότ (πόδι μπροστά δεξιά και χέρι) ---------- */
+const L1=legs[1],wp=o=>o.getWorldPosition(new THREE.Vector3()),mid=(a,b)=>wp(a).add(wp(b)).multiplyScalar(.5);
+const anc=(x,y,z)=>grp(trunk,[x,y,z]);const aTop=anc(0,-.095,.07);
+const SYML=[['l0x','len',()=>wp(aTop),0,-14],['bx','hsx',()=>mid(legs[1].hip,legs[3].hip),0,22],['by','hsy',()=>mid(legs[0].hip,legs[1].hip),0,-4],
+ ['q1','abdr',()=>wp(L1.hip),-34,-8],['l1','l1',()=>mid(L1.hip,L1.th),0,22],['q2','hipr',()=>wp(L1.th),32,-8],['l2','thigh',()=>mid(L1.th,L1.sh),22,0],
+ ['q3','knee',()=>wp(L1.sh),-24,0],['l3','shank',()=>mid(L1.sh,L1.foot),22,0],['r4','foot',()=>wp(L1.foot),0,22],
+ ['lA1','lA1',()=>mid(a1,a2),-26,0],['lA2','au',()=>mid(a2,a3),0,16],['lA3','af',()=>mid(a3,a4),0,-16],['lA5','lA5',()=>mid(a5,a6),-16,-18],['lA6','lA6',()=>mid(a6,tip),18,-18]];
+const symsEl=document.getElementById('syms');
+const SL=SYML.map(([sy,id,at,dx,dy])=>{const b=document.createElement('button');b.className='sl';b.innerHTML=fs(sy);b.title=D.find(d=>d.id===id).n;b.onclick=()=>pick(id,true);symsEl.appendChild(b);return{b,id,at,dx,dy}});
+const symt=document.getElementById('symt');symt.onchange=()=>symsEl.style.display=symt.checked?'':'none';
+function placeSyms(){if(!symt.checked)return;const w=view.clientWidth,h=view.clientHeight;
+  SL.forEach(o=>{const p=o.at().project(cam);o.b.style.left=((p.x+1)/2*w+o.dx)+'px';o.b.style.top=((1-p.y)/2*h+o.dy)+'px';o.b.classList.toggle('on',o.id===sel)})}
+document.getElementById('rules').onclick=()=>{sel=null;clearShow();setArm(FOLD);drawList();det.className='det on';det.innerHTML=`<button class="x" aria-label="Κλείσιμο">×</button>
+<h3>Σύμβαση ονομάτων</h3><p class="def">Πρόταση ARIA, έκδοση 0.1. Δεν έχει συμφωνηθεί ακόμη.</p>
+<table class="rt"><tr><th>Κανόνας</th><th>Τι λέει</th></tr>
+<tr><td>Αρίθμηση</td><td>Από το σώμα προς τα έξω. Το σώμα είναι το κομμάτι 0.</td></tr>
+<tr><td>Αρθρώσεις</td><td>Η άρθρωση i ενώνει το κομμάτι i−1 με το κομμάτι i.</td></tr>
+<tr><td>Γράμματα</td><td><b>l</b> μήκος, από άξονα σε άξονα · <b>r</b> ακτίνα · <b>m</b> μάζα · <b>c</b> κέντρο βάρους · <b>I</b> αδράνεια · <b>q</b> γωνία · <b>τ</b> ροπή</td></tr>
+<tr><td>Ποιο πόδι</td><td>Ίδια σύμβολα για όλα. Όταν χρειάζεται: FL, FR, RL, RR, π.χ. <b>q3_FL</b>.</td></tr>
+<tr><td>Χέρι</td><td>Πρόθεμα A: <b>lA2</b>, <b>qA3</b>, <b>mA6</b>.</td></tr>
+<tr><td>Θέσεις στο σώμα</td><td><b>bx</b>, <b>by</b>: απόσταση ισχίων μπρος-πίσω και πλάι · <b>ax</b>, <b>az</b>: βάση χεριού.</td></tr>
+<tr><td>Άξονες</td><td>x μπροστά, y αριστερά, z πάνω. Θετική γωνία με τον κανόνα του δεξιού χεριού. q = 0: πόδι ίσιο προς τα κάτω.</td></tr></table>
+<table class="rt"><tr><th>Αρ.</th><th>Κομμάτι ποδιού</th><th>Μήκος</th><th>Άρθρωση πριν</th></tr>
+<tr><td>0</td><td>Σώμα</td><td class="sy">${fs('l0x')} ${fs('l0y')} ${fs('l0z')}</td><td>–</td></tr>
+<tr><td>1</td><td>Ισχίο</td><td class="sy">${fs('l1')}</td><td><span class="sy">${fs('q1')}</span> πλάγια</td></tr>
+<tr><td>2</td><td>Μηρός</td><td class="sy">${fs('l2')}</td><td><span class="sy">${fs('q2')}</span> μπρος-πίσω</td></tr>
+<tr><td>3</td><td>Κνήμη</td><td class="sy">${fs('l3')}</td><td><span class="sy">${fs('q3')}</span> γόνατο</td></tr>
+<tr><td>4</td><td>Πέλμα</td><td class="sy">${fs('r4')}</td><td>σταθερό</td></tr></table>`;
+ det.querySelector('.x').onclick=()=>{det.className='det'}};
+/* πάτημα πάνω στο ρομπότ */
+const ray=new THREE.Raycaster();let down=null;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  const r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+  const h=ray.intersectObjects(meshes,false)[0];if(h&&TAG2ROW[h.object.userData.tag])pick(TAG2ROW[h.object.userData.tag],true);
+});
+
+/* ---------- Σχεδίαση ---------- */
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const v=new THREE.Vector3();
+(function loop(){
+  ctl.update();R.render(S,cam);placeSyms();
+  if(label){v.copy(labelPos).project(cam);label.style.left=((v.x+1)/2*view.clientWidth)+'px';label.style.top=((1-v.y)/2*view.clientHeight-16)+'px'}
+  requestAnimationFrame(loop);
+})();
+drawSum();drawList();
+window.ARIA_CHECK={MS,REACH:REACHV,TOTAL,legParts,skel,armM,elecM,top:topMesh.userData.tag,count:n,rows:D.length};
+</script>
+</body>
+</html>
