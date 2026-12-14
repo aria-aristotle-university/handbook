@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Τα στοιχεία του ρομπότ · ARIA</title>
-<meta name="description" content="Όλα τα μήκη, οι μάζες και οι αρθρώσεις του ρομπότ της ARIA για το LRC 2027, πάνω σε 3D μοντέλο, με σύμβαση ονομάτων και έλεγχο του τι λείπει.">
+<meta name="description" content="Όλα τα εξαρτήματα, τα μήκη, οι μάζες και οι αρθρώσεις του ρομπότ της ARIA για το LRC 2027, πάνω σε 3D μοντέλο, με σύμβαση ονομάτων και έλεγχο του τι λείπει.">
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","orbit":"./lib/OrbitControls.js"}}</script>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#16202e;--mut:#5d6878;--line:#dde1e7;--acc:#e8661a;--ok:#1d8a4e;--okb:#e3f4ea;--warn:#a86a00;--warnb:#fbf0d9;--miss:#c43c3c;--missb:#fbe4e4;--navy:#24324a}
@@ -36,6 +36,13 @@ canvas:active{cursor:grabbing}
 .row[aria-current=true]{background:#fff3ea;box-shadow:inset 3px 0 0 var(--acc)}
 .sy{font:italic 700 15px/1 Cambria,Georgia,serif;color:var(--navy)}.sy sub,.sl sub,.rt sub{font-size:.72em}
 .sl{position:absolute;transform:translate(-50%,-50%);background:#24324ae0;color:#fff;border:0;border-radius:5px;font:italic 700 13px/1 Cambria,Georgia,serif;padding:3px 6px 4px;cursor:pointer;white-space:nowrap}.sl.on{background:var(--acc)}.sl:hover{background:#000}
+.tabs{display:flex;border-bottom:1px solid var(--line)}.tab{flex:1;border:0;border-bottom:3px solid transparent;background:none;padding:12px 10px 9px;font:inherit;font-weight:650;color:var(--mut);cursor:pointer}.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}.tab b{font-weight:500;color:var(--mut);margin-left:6px}
+.num{font:700 13.5px/1 ui-monospace,Consolas,"Cascadia Mono",monospace;color:var(--navy)}
+.nl{position:absolute;transform:translate(-50%,-50%);background:#24324ae0;color:#fff;border:0;border-radius:5px;font:700 12px/1 ui-monospace,Consolas,monospace;padding:4px 6px;cursor:pointer;white-space:nowrap}.nl.on{background:var(--acc)}.nl:hover{background:#000}
+.nl.gb{border-radius:50%;width:26px;height:26px;padding:0;font-size:13px;background:var(--navy);box-shadow:0 0 0 2px #fff}
+.dot.no{background:#fff;border:2px solid var(--acc)}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mut);margin:8px 0 0;align-items:center}.leg .dot{display:inline-block;margin-right:5px;vertical-align:-1px}
+.rl{display:flex;flex-wrap:wrap;gap:6px}.det h4{margin:14px 0 2px;font-size:14px}
 .tools{position:absolute;right:16px;top:16px;display:flex;gap:8px;align-items:center}.tools button,.tools label{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
 .rt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.rt td,.rt th{padding:5px 6px;border-top:1px solid #eef0f3;text-align:left;vertical-align:top}.rt th{font-size:12px;color:var(--mut)}.rt b{font-family:Cambria,Georgia,serif;font-style:italic}
 .dot{width:10px;height:10px;border-radius:50%}
@@ -52,7 +59,7 @@ canvas:active{cursor:grabbing}
 .st.ok{background:var(--okb);color:var(--ok)}.st.warn{background:var(--warnb);color:var(--warn)}.st.miss{background:var(--missb);color:var(--miss)}
 .det .note{margin:10px 0 0;font-size:14px}
 .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}
-@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:55vh auto;height:auto}.side{border-left:0}.list{overflow:visible}.det{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:52vh;overflow:auto}.rv{max-width:9em}.hint{display:none}}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:55vh auto;height:auto}.side{border-left:0}.list{overflow:visible}.det{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:52vh;overflow:auto}.rv{max-width:9em}.hint{display:none}.tools{top:auto;bottom:12px;right:12px}}
 </style>
 </head>
 <body>
@@ -61,11 +68,12 @@ canvas:active{cursor:grabbing}
     <canvas id="c" aria-label="Το ρομπότ σε 3D. Σύρε για να το γυρίσεις, ρόδα για ζουμ."></canvas>
     <div class="top"><h1>Τα στοιχεία του ρομπότ</h1><p>Ό,τι πρέπει να συμφωνήσουμε πριν γραφτεί YAML ή URDF · ARIA · έκδοση 0.1 · <a href="../" style="color:inherit">Handbook</a> · <a href="../requirements/" style="color:inherit">Απαιτήσεις</a></p></div>
     <div class="hint">Σύρε για να το γυρίσεις · ρόδα για ζουμ · πάτα ένα κομμάτι ή μια γραμμή στη λίστα</div>
-    <div class="tools"><label><input type="checkbox" id="symt" checked> Σύμβολα</label><button id="rules">Σύμβαση ονομάτων</button></div>
-    <div id="syms"></div>
+    <div class="tools"><label><input type="checkbox" id="symt" checked> Ετικέτες</label><button id="rules">Σύμβαση ονομάτων</button></div>
+    <div id="syms"></div><div id="nums"></div>
     <div class="det" id="det" role="region" aria-live="polite"></div>
   </div>
   <aside class="side">
+    <div class="tabs" id="tabs" role="tablist"></div>
     <div class="sum" id="sum"></div>
     <div class="list" id="list"></div>
   </aside>
@@ -193,6 +201,94 @@ const skel=mEach('trunk')+mEach('nose')+mEach('tail'), armM=['arm1','arm2','arm3
 const elecM=mEach('elec')+mEach('lidar')+mEach('cam');
 const TOTAL=legParts+skel+armM+mEach('bat')+elecM;
 
+/* ---------- Εξαρτήματα που δεν έχει η προσομοίωση, μόνο για να φαίνεται πού μπαίνουν ----------
+   Μπαίνουν μετά τις μετρήσεις, άρα δεν αλλάζουν κανένα νούμερο της λίστας «Μεγέθη». */
+const DK=0x30343b,PCB=0x2e7d4f,CV=0x3a4a68;
+add(trunk,box(tb-.004,.091,.0025),CV,'cover',[0,0,.0725]);
+add(trunk,box(.0275,.08,.0025),CV,'guard',[.1575,0,-.0725]);add(trunk,box(.0275,.08,.0025),CV,'guard',[-.1575,0,-.0725]);
+add(trunk,cyl(.006,.022),DK,'handle',[.06,.05,.092]);add(trunk,cyl(.006,.022),DK,'handle',[.06,-.05,.092]);cap(trunk,[.06,.05,.114],[.06,-.05,.114],.007,DK,'handle');
+legs.forEach((g,i)=>{const s=SY[i];
+  add(g.hip,box(.045,.065,.006),0x46536b,'hipb',[0,s*.065,-.064],null,{leg:i});
+  cap(g.th,[0,-s*.03,0],[0,-s*.03,-P.l],.008,DK,'trans',{leg:i});
+  add(g.sh,cyl(.019,.004),COL.sens,'fsens',[0,0,-P.l+.032],null,{leg:i});
+});
+add(a1,cyl(.06,.004),COL.mot,'abase',[0,0,.004]);
+add(a5,cyl(.021,.016),COL.mot,'am8',[.02,0,0]);
+add(a6,new THREE.CylinderGeometry(.024,.024,.008,32).rotateZ(Math.PI/2),COL.mot,'am9',[.002,0,0]);
+add(a6,box(.01,.008,.012),COL.mot,'gm',[.012,.052,0]);
+add(trunk,box(.012,.04,.02),COL.bat,'bms',[.155,0,-.05]);
+add(trunk,box(.012,.004,.01),DK,'sw',[-.12,.0975,.02]);
+add(trunk,cyl(.018,.006),0xd42a2a,'estop',[-.17,.055,.081]);
+add(trunk,box(.045,.05,.004),PCB,'pdb',[.08,0,-.012]);
+add(trunk,box(.02,.02,.012),COL.bat,'dcdc',[-.06,.06,-.01]);
+add(trunk,box(.012,.004,.009),DK,'chg',[-.12,-.0975,.02]);
+add(trunk,box(.025,.02,.004),PCB,'mcu',[-.08,-.03,.045]);
+add(trunk,box(.015,.015,.005),PCB,'can',[-.03,-.055,.045]);
+add(trunk,cyl(.004,.02),DK,'wifi',[-.17,-.07,.095]);
+add(trunk,box(.012,.008,.0035),DK,'rx',[.12,-.06,.0785]);
+add(trunk,box(.05,.003,.004),0x35c46a,'led',[0,.0975,.05]);add(trunk,box(.05,.003,.004),0x35c46a,'led',[0,-.0975,.05]);
+add(trunk,cyl(.025,.003),DK,'fan',[-.05,.098,0],[Math.PI/2,0,0]);
+/* Κάθε κομμάτι του 3D παίρνει τον αριθμό του εξαρτήματος */
+const LEGC={motA:1,hipb:2,motH:3,motK:4,thigh:5,trans:6,kneecap:6,shank:7,foot:8,fsens:9};
+const TC={trunk:'0.1',nose:'0.1',tail:'0.1',cover:'0.2',guard:'0.3',handle:'0.4',abase:'5.1',arm1:'5.2',arm4:'5.7',arm5:'5.8',am8:'5.8',am9:'5.9',grip:'5.10',gm:'5.11',
+  bat:'6.1',bms:'6.2',sw:'6.3',estop:'6.4',pdb:'6.5',dcdc:'6.6',chg:'6.7',elec:'7.1',mcu:'7.2',can:'7.3',wifi:'7.4',rx:'7.5',led:'7.6',fan:'7.7',imu:'8.1',lidar:'8.2',cam:'8.3'};
+meshes.forEach(m=>{const u=m.userData,cp=m.geometry.type==='CapsuleGeometry';
+  u.cid=u.leg!==undefined&&LEGC[u.tag]?`${u.leg+1}.${LEGC[u.tag]}`:u.tag==='arm2'?(cp?'5.4':'5.3'):u.tag==='arm3'?(cp?'5.6':'5.5'):TC[u.tag]});
+S.updateMatrixWorld(true);const HT2=(b=>b.max.z-b.min.z)(bbox(()=>true));
+
+/* ---------- Η λίστα εξαρτημάτων ---------- */
+const GN=['Σώμα','Πόδι μπροστά αριστερό','Πόδι μπροστά δεξί','Πόδι πίσω αριστερό','Πόδι πίσω δεξί','Χέρι','Ενέργεια','Υπολογιστές και επικοινωνία','Αισθητήρες','Καλωδίωση και μικροϋλικά'];
+const C=[];const cp=(id,n,sim,who,def,rel=[],note='')=>C.push({id,g:+id.split('.')[0],n,sim,who,def,rel,note});
+cp('0.1','Σκελετός',1,'Mech','Το κουτί του σώματος. Πάνω του βιδώνονται τα πόδια, το χέρι και όλα τα ηλεκτρονικά.',['len','bw','bh']);
+cp('0.2','Καπάκι πάνω',0,'Mech','Κλείνει το σώμα από πάνω και προστατεύει τα ηλεκτρονικά. Βγαίνει για να φτάνουμε μέσα.');
+cp('0.3','Προστασία κάτω (κοιλιά)',0,'Mech','Πλάκα κάτω από το σώμα. Αν το ρομπότ κάτσει απότομα ή ακουμπήσει σε σκαλί, χτυπάει αυτή και όχι η μπαταρία.',['bel']);
+cp('0.4','Λαβή μεταφοράς',0,'Mech','Για να σηκώνουμε το ρομπότ και να δένεται το σκοινί ασφαλείας.',['hand'],'Τα requirements ζητούν δύο λαβές και ένα σημείο ανάρτησης. Εδώ φαίνεται μία. Η θέση τους δεν έχει αποφασιστεί.');
+for(let k=1;k<=4;k++){const L=GN[k].replace('Πόδι ','');
+  cp(k+'.1','Μοτέρ ισχίου, κίνηση στο πλάι',1,'Electronics + Mech',`Ανοίγει και κλείνει το πόδι προς τα έξω. Είναι βιδωμένο στο σώμα. Πόδι ${L}.`,['abdr','ta']);
+  cp(k+'.2','Κομμάτι ισχίου',0,'Mech',`Κρατάει τα μοτέρ ${k}.3 και ${k}.4 και γυρίζει μαζί με το ${k}.1. Ενώνει το σώμα με τον μηρό.`,['l1'],'Στην προσομοίωση υπάρχει μόνο η μάζα των μοτέρ, όχι το ίδιο το κομμάτι.');
+  cp(k+'.3','Μοτέρ ισχίου, κίνηση μπρος-πίσω',1,'Electronics + Mech','Κουνάει όλο το πόδι μπρος και πίσω. Αυτό κάνει το βήμα.',['hipr','th']);
+  cp(k+'.4','Μοτέρ γονάτου',1,'Electronics + Mech',`Λυγίζει το γόνατο. Κάθεται στο ισχίο, δίπλα στο ${k}.3, και κινεί το γόνατο μέσα από τη μετάδοση ${k}.6.`,['kmot','tk'],
+    'Το βάζουμε ψηλά για να μένει ελαφρύ το κάτω μέρος του ποδιού: όσο λιγότερο βάρος κουνιέται μακριά από το ισχίο, τόσο πιο γρήγορα αλλάζει βήμα. Το ίδιο κάνει και η προσομοίωση (μηρός 0,55 kg, τα δύο μοτέρ στο ισχίο 2,84 kg).');
+  cp(k+'.5','Μηρός',1,'Mech','Το πάνω κομμάτι του ποδιού, από το ισχίο ως το γόνατο.',['thigh']);
+  cp(k+'.6','Μετάδοση γονάτου',0,'Mech',`Ιμάντας ή ράβδος δίπλα στον μηρό, που φέρνει την κίνηση από το μοτέρ ${k}.4 στο γόνατο.`,['knee'],'Στην προσομοίωση το γόνατο κινείται απευθείας. Ιμάντας ή ράβδος: απόφαση των mech.');
+  cp(k+'.7','Κνήμη',1,'Mech','Το κάτω κομμάτι του ποδιού, από το γόνατο ως το πέλμα.',['shank']);
+  cp(k+'.8','Πέλμα',1,'Mech','Η λαστιχένια μπάλα στην άκρη, που πατάει στο έδαφος.',['foot','mu']);
+  cp(k+'.9','Αισθητήρας επαφής πέλματος',1,'Electronics','Λέει στον controller αν το πέλμα πατάει κάτω.',['touch']);
+}
+cp('5.1','Βάση χεριού',0,'Mech','Η πλάκα που βιδώνει το χέρι πάνω στο σώμα.',['abase']);
+cp('5.2','Μοτέρ περιστροφής βάσης',1,'Electronics + Mech','Γυρίζει όλο το χέρι δεξιά-αριστερά.',['alim']);
+cp('5.3','Μοτέρ ώμου',1,'Electronics + Mech','Σηκώνει και κατεβάζει όλο το χέρι. Είναι το πιο φορτωμένο μοτέρ του χεριού, 60 N·m.',['atq']);
+cp('5.4','Μπράτσο',1,'Mech','Από τον ώμο ως τον αγκώνα.',['au']);
+cp('5.5','Μοτέρ αγκώνα',1,'Electronics + Mech','Λυγίζει τον αγκώνα.',['atq']);
+cp('5.6','Πήχης',1,'Mech','Από τον αγκώνα ως τον καρπό.',['af']);
+cp('5.7','Μοτέρ καρπού, πάνω-κάτω',1,'Electronics + Mech','Γέρνει τη δαγκάνα πάνω και κάτω.',['lA5']);
+cp('5.8','Μοτέρ καρπού, δεξιά-αριστερά',1,'Electronics + Mech','Στρίβει τη δαγκάνα δεξιά και αριστερά.',['lA5']);
+cp('5.9','Μοτέρ περιστροφής καρπού',1,'Electronics + Mech','Γυρίζει τη δαγκάνα γύρω από τον εαυτό της, όπως όταν γυρίζεις κλειδί.',['lA6']);
+cp('5.10','Δαγκάνα',1,'Mech','Τα δάχτυλα που πιάνουν.',['grip','lA6']);
+cp('5.11','Μοτέρ δαγκάνας',0,'Electronics + Mech','Ανοίγει και κλείνει τη δαγκάνα.',['grip'],'Λείπει από την προσομοίωση: εκεί τα δάχτυλα είναι σταθερά. Χωρίς αυτό η δαγκάνα δεν πιάνει τίποτα.');
+cp('6.1','Μπαταρία',1,'Electronics','Δίνει ρεύμα σε όλο το ρομπότ. Κάθεται κάτω στο κέντρο, για να είναι χαμηλά το κέντρο βάρους.',['bat']);
+cp('6.2','Σύστημα προστασίας μπαταρίας (BMS)',0,'Electronics','Προστατεύει τη μπαταρία από υπερφόρτιση, πλήρες άδειασμα και ζέστη. Συχνά έρχεται μέσα στην ίδια τη μπαταρία.');
+cp('6.3','Κεντρικός διακόπτης',0,'Electronics','Ανοίγει και κλείνει όλο το ρομπότ.');
+cp('6.4','Κουμπί E-stop',0,'Electronics','Κόκκινο κουμπί που κόβει αμέσως το ρεύμα στα μοτέρ.',['stop'],'Τα requirements το ζητούν. Πρέπει να φαίνεται και να πατιέται εύκολα, γι\' αυτό είναι πάνω στο σώμα.');
+cp('6.5','Πλακέτα διανομής ρεύματος',0,'Electronics','Μοιράζει το ρεύμα της μπαταρίας σε όλα τα μοτέρ και στα ηλεκτρονικά, με ασφάλεια σε κάθε γραμμή.');
+cp('6.6','Μετατροπείς τάσης (DC-DC)',0,'Electronics','Η μπαταρία δίνει υψηλή τάση για τα μοτέρ. Ο υπολογιστής και οι αισθητήρες θέλουν χαμηλότερη, και αυτοί την κατεβάζουν.');
+cp('6.7','Υποδοχή φόρτισης',0,'Electronics','Για να φορτίζουμε χωρίς να βγάζουμε τη μπαταρία.');
+cp('7.1','Κύριος υπολογιστής',1,'Electronics','Τρέχει το ROS, τον controller, την αυτονομία και τις κάμερες.',['elec'],'Στην προσομοίωση υπάρχει μόνο ως βάρος, μαζί με τα υπόλοιπα ηλεκτρονικά.');
+cp('7.2','Μικροελεγκτής',0,'Electronics','Μιλάει απευθείας με τα μοτέρ πολλές φορές το δευτερόλεπτο και τους περνάει τις εντολές του υπολογιστή.');
+cp('7.3','Μετατροπείς CAN',0,'Electronics','Τα μοτέρ μιλάνε με ένα πρωτόκολλο που λέγεται CAN. Αυτοί το συνδέουν με τον υπολογιστή.');
+cp('7.4','Ασύρματο Wi-Fi',0,'Electronics','Για να βλέπουμε τι κάνει το ρομπότ και να στέλνουμε εντολές από το laptop.');
+cp('7.5','Δέκτης χειριστηρίου',0,'Electronics','Παίρνει τις εντολές από το χειριστήριο του οδηγού.');
+cp('7.6','Φώτα κατάστασης',0,'Electronics','Δείχνουν με χρώμα αν το ρομπότ είναι ενεργό, σε σφάλμα ή σταματημένο.');
+cp('7.7','Ανεμιστήρας ψύξης',0,'Electronics','Βγάζει τη ζέστη του υπολογιστή έξω από το κλειστό σώμα.');
+cp('8.1','IMU',1,'Electronics','Μετράει κλίση και επιτάχυνση του σώματος. Χωρίς αυτό το ρομπότ δεν ξέρει αν γέρνει.',['imu']);
+cp('8.2','LiDAR',1,'Electronics','Μετράει αποστάσεις γύρω από το ρομπότ με λέιζερ.',['lidar'],'Στην προσομοίωση είναι 2D και πίσω. Τα requirements λένε 3D και μπροστά. Δεν έχει αποφασιστεί.');
+cp('8.3','Κάμερα μπροστά',1,'Electronics','Η κάμερα που βλέπει ο χειριστής και η αυτονομία.',['fcam']);
+cp('9.1','Καλώδια ρεύματος',0,'Electronics','Από τη μπαταρία και την πλακέτα διανομής ως κάθε μοτέρ.',[],'Ζυγίζουν και χρειάζονται δρόμο μέσα από τις αρθρώσεις, χωρίς να τσακίζουν όταν κουνιέται το πόδι.');
+cp('9.2','Καλώδια επικοινωνίας',0,'Electronics','Από τον μικροελεγκτή ως τα μοτέρ και τους αισθητήρες.');
+cp('9.3','Βύσματα',0,'Electronics','Για να βγαίνει κάθε κομμάτι χωρίς κόψιμο καλωδίων.');
+cp('9.4','Βίδες και παξιμάδια',0,'Mech','Όλα τα μικρά κομμάτια που ενώνουν τα υπόλοιπα.');
+const CM={};meshes.forEach(m=>{const c=m.userData.cid;if(c)(CM[c]=CM[c]||[]).push(m)});
+
 /* ---------- Έλεγχος ---------- */
 const st=(v,lo,hi,edge=0)=>(v=Math.round(v*100)/100,v<lo-1e-9||v>hi+1e-9?'miss':(v-lo<edge||hi-v<edge?'warn':'ok'));
 const cm=v=>gr(v*100)+' cm';
@@ -279,8 +375,8 @@ const D=[
  {g:'Αισθητήρες και ηλεκτρονικά',id:'touch',n:'Επαφή πελμάτων',def:'Αισθητήρες που λένε αν το πέλμα πατάει.',sim:'Σε όλα τα πέλματα',req:'Ναι',s:'ok',src:'Απόφαση',who:'Electronics',show:{tags:['foot']}},
  {g:'Αισθητήρες και ηλεκτρονικά',id:'bat',n:'Μπαταρία',def:'Χωρητικότητα, βάρος και θέση.',sim:'4 kg, κάτω στο κέντρο',req:'500 Wh, περίπου 4 kg',s:'ok',src:'Απόφαση',who:'Electronics',note:'Η θέση της αλλάζει το κέντρο βάρους όλου του ρομπότ. Κάτω στο κέντρο είναι το καλύτερο για ισορροπία.',show:{tags:['bat']}},
  {g:'Αισθητήρες και ηλεκτρονικά',id:'elec',n:'Υπολογιστής και ηλεκτρονικά',def:'Υπολογιστής, κάμερες, LiDAR, τροφοδοσία και καλώδια.',sim:gr(elecM)+' kg',req:'Περίπου 3 kg',s:'ok',src:'Από το CAD',who:'Electronics',show:{tags:['elec','lidar','cam']}},
- {g:'Αισθητήρες και ηλεκτρονικά',id:'hand',n:'Λαβές και σημείο ανάρτησης',def:'Για να το σηκώνουμε και να δένεται με σκοινί ασφαλείας.',sim:'Δεν υπάρχουν',req:'Ναι, δύο λαβές και ένα σημείο',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['trunk']}},
- {g:'Αισθητήρες και ηλεκτρονικά',id:'stop',n:'Κουμπί διακοπής',def:'Κόκκινο κουμπί πάνω στο ρομπότ που κόβει τους κινητήρες.',sim:'Δεν υπάρχει',req:'Ναι',s:'miss',src:'Απόφαση',who:'Electronics',show:{tags:['trunk']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'hand',n:'Λαβές και σημείο ανάρτησης',def:'Για να το σηκώνουμε και να δένεται με σκοινί ασφαλείας.',sim:'Δεν υπάρχουν',req:'Ναι, δύο λαβές και ένα σημείο',s:'miss',src:'Απόφαση',who:'Mech',show:{tags:['handle']}},
+ {g:'Αισθητήρες και ηλεκτρονικά',id:'stop',n:'Κουμπί διακοπής',def:'Κόκκινο κουμπί πάνω στο ρομπότ που κόβει τους κινητήρες.',sim:'Δεν υπάρχει',req:'Ναι',s:'miss',src:'Απόφαση',who:'Electronics',show:{tags:['estop']}},
 ];
 /* ---- Από το CAD: για κάθε κομμάτι μάζα, κέντρο βάρους και αδράνεια ---- */
 const m0=skel+mEach('bat')+elecM+4*mEach('motA');
@@ -291,7 +387,7 @@ const CAD=[['m0','cbody','Σώμα (κομμάτι 0)',['trunk','nose','tail','b
 CAD.forEach(([sym,id,n,tags,m,what])=>D.push({g:'Από το CAD',sym,id,n,def:(what?what+' ':'')+`Δέκα αριθμοί: μάζα ${sym} (1), κέντρο βάρους c${sym.slice(1)} (3) και ροπή αδράνειας I${sym.slice(1)} (6).`,
   sim:gr(m,2)+' kg',req:'Από το CAD, με σωστά υλικά',s:'warn',src:'Από το CAD',who:'Mech',
   note:'Τώρα η μάζα είναι δική μας εκτίμηση, και το κέντρο βάρους και η αδράνεια βγαίνουν σαν το κομμάτι να ήταν συμπαγές κουτί ή κύλινδρος.',show:{tags}}));
-const TAG2ROW={trunk:'len',nose:'len',tail:'len',motA:'abdr',motH:'hipr',motK:'kmot',kneecap:'knee',thigh:'thigh',shank:'shank',foot:'foot',arm1:'lA1',arm2:'au',arm3:'af',arm4:'lA5',arm5:'lA5',grip:'lA6',lidar:'lidar',cam:'fcam',imu:'imu',bat:'bat',elec:'elec'};
+const TAG2ROW={trunk:'len',nose:'len',tail:'len',motA:'abdr',motH:'hipr',motK:'kmot',kneecap:'knee',thigh:'thigh',shank:'shank',foot:'foot',arm1:'lA1',arm2:'au',arm3:'af',arm4:'lA5',arm5:'lA5',grip:'lA6',lidar:'lidar',cam:'fcam',imu:'imu',bat:'bat',elec:'elec',handle:'hand',estop:'stop',fsens:'touch',trans:'kmot',hipb:'l1',abase:'abase',am8:'lA5',am9:'lA6',gm:'grip'};
 
 /* ---------- Λίστα ---------- */
 const fs=s=>!s?'':/^[a-zτrqmlbIcM][A0-9xyz]{1,3}$/.test(s)?s[0]+'<sub>'+s.slice(1)+'</sub>':s.replace(/([a-zτq])(A?\d[xyz]?)/g,'$1<sub>$2</sub>').replace(/\bb([xyz])/g,'b<sub>$1</sub>');
@@ -300,6 +396,7 @@ const n={ok:0,warn:0,miss:0};D.forEach(d=>n[d.s]++);
 let filter='all',sel=null;
 const sumEl=document.getElementById('sum'),listEl=document.getElementById('list'),det=document.getElementById('det');
 function drawSum(){
+  if(mode==='comp')return drawCSum();
   const tot=D.length;
   sumEl.innerHTML=`<h2>${tot} στοιχεία · ${n.ok} ταιριάζουν, ${n.warn} θέλουν προσοχή, ${n.miss} λείπουν</h2>
   <div class="bars" aria-hidden="true"><i style="flex:${n.ok};background:var(--ok)"></i><i style="flex:${n.warn};background:#d9a33a"></i><i style="flex:${n.miss};background:var(--miss)"></i></div>
@@ -307,6 +404,7 @@ function drawSum(){
   sumEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.f;drawSum();drawList()});
 }
 function drawList(){
+  if(mode==='comp')return drawCList();
   let h='',last='';
   D.filter(d=>filter==='all'||d.s===filter).forEach(d=>{
     if(d.g!==last){h+=`<div class="grp">${d.g}</div>`;last=d.g}
@@ -362,6 +460,57 @@ function pick(id,fromModel){
   <tr><td>Έλεγχος</td><td><span class="st ${d.s}">${ST[d.s]}</span></td></tr><tr><td>Από πού βγαίνει</td><td>${d.src}</td></tr><tr><td>Ποιος το δίνει</td><td>${d.who}</td></tr></table>${d.note?`<p class="note">${d.note}</p>`:''}`;
   det.querySelector('.x').onclick=()=>{det.className='det';sel=null;clearShow();setArm(FOLD);drawList()};
 }
+/* ---------- Καρτέλα «Εξαρτήματα» ---------- */
+let mode='comp',csel=null,cgrp=null,cf='all';
+const tabsEl=document.getElementById('tabs'),nIn=C.filter(c=>c.sim).length;
+function drawTabs(){tabsEl.innerHTML=[['comp','Εξαρτήματα',C.length],['size','Μεγέθη',D.length]].map(([k,t,c])=>`<button class="tab" role="tab" data-m="${k}" aria-selected="${mode===k}">${t}<b>${c}</b></button>`).join('');
+  tabsEl.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setMode(b.dataset.m))}
+function closeAll(){det.className='det';sel=null;csel=null;cgrp=null;clearShow();setArm(FOLD)}
+function setMode(m){mode=m;closeAll();filter='all';cf='all';drawTabs();drawSum();drawList();ctl.target.set(.08,.22,.1)}
+function drawCSum(){
+  sumEl.innerHTML=`<h2>${C.length} εξαρτήματα σε 10 ομάδες · ${nIn} υπάρχουν στην προσομοίωση, ${C.length-nIn} όχι ακόμη</h2>
+  <div class="chips">${[['all','Όλα',C.length],['no','Όχι στην προσομοίωση',C.length-nIn],['yes','Στην προσομοίωση',nIn]].map(([k,t,c])=>`<button class="chip" data-f="${k}" aria-pressed="${cf===k}">${t} <b>${c}</b></button>`).join('')}</div>
+  <p class="leg"><span><i class="dot" style="background:var(--navy)"></i>Υπάρχει στην προσομοίωση</span><span><i class="dot no"></i>Όχι ακόμη, το προσθέτουμε</span></p>`;
+  sumEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cf=b.dataset.f;drawSum();drawList()});
+}
+function drawCList(){
+  let h='',last=-1;
+  C.filter(c=>cf==='all'||(cf==='yes')===!!c.sim).forEach(c=>{
+    if(c.g!==last){h+=`<div class="grp" data-g="${c.g}">${c.g} · ${GN[c.g]}</div>`;last=c.g}
+    h+=`<button class="row" data-c="${c.id}" aria-current="${csel===c.id}"><span class="dot${c.sim?'':' no'}"${c.sim?' style="background:var(--navy)"':''} title="${c.sim?'Υπάρχει στην προσομοίωση':'Όχι ακόμη'}"></span><span class="num">${c.id}</span><span class="rn">${c.n}</span><span class="rv">${c.who}</span></button>`;
+  });
+  listEl.innerHTML=h;
+  listEl.querySelectorAll('.row').forEach(b=>b.onclick=()=>pickC(b.dataset.c,false));
+  listEl.querySelectorAll('.grp').forEach(b=>{b.style.cursor='pointer';b.onclick=()=>pickG(+b.dataset.g)});
+}
+function hlMeshes(f){meshes.forEach(m=>{if(f(m)){m.material.color.copy(HL);m.material.emissive.setHex(0x5a2000)}else{m.material.transparent=true;m.material.opacity=.18;m.material.depthWrite=false;m.material.needsUpdate=true}})}
+const gOf=m=>m.userData.cid?+m.userData.cid.split('.')[0]:-1;
+function aim(g){const want=g===5?[.32,.42,0]:[.08,.22,.1];if(Math.abs(ctl.target.x-want[0])>.1)ctl.target.set(...want)}
+function pickC(id,fromModel){
+  const c=C.find(x=>x.id===id);if(!c)return;
+  csel=id;cgrp=c.g;if(fromModel&&cf!=='all'&&(cf==='yes')!==!!c.sim){cf='all';drawSum()}
+  drawList();clearShow();setArm(c.g===5?REACH:FOLD);S.updateMatrixWorld(true);
+  if(CM[id])hlMeshes(m=>m.userData.cid===id);aim(c.g);
+  const r=listEl.querySelector(`[data-c="${id}"]`);if(r&&fromModel)r.scrollIntoView({block:'center',behavior:'smooth'});
+  const s=id.split('.')[1],same=c.g>=1&&c.g<=4?`4, ένα σε κάθε πόδι: ${[1,2,3,4].map(j=>j+'.'+s).join(' · ')}`:'1';
+  const rel=c.rel.map(x=>D.find(d=>d.id===x)).filter(Boolean);
+  det.className='det on';
+  det.innerHTML=`<button class="x" aria-label="Κλείσιμο">×</button><h3><span class="num" style="font-size:17px">${id}</span> &nbsp;${c.n}</h3><p class="def">${c.def}</p><table>
+  <tr><td>Ομάδα</td><td>${c.g} · ${GN[c.g]}</td></tr><tr><td>Πόσα υπάρχουν</td><td>${same}</td></tr>
+  <tr><td>Στην προσομοίωση</td><td>${c.sim?'Ναι':'<span class="st miss">Όχι ακόμη</span>'}</td></tr><tr><td>Ποιος το αναλαμβάνει</td><td>${c.who}</td></tr>
+  ${rel.length?`<tr><td>Τα μεγέθη του</td><td><div class="rl">${rel.map(d=>`<button class="chip" data-r="${d.id}">${d.sym?`<span class="sy">${fs(d.sym)}</span> `:''}${d.n}</button>`).join('')}</div></td></tr>`:''}</table>
+  ${c.note?`<p class="note">${c.note}</p>`:''}${CM[id]?'':'<p class="note">Δεν φαίνεται στο 3D, γιατί υπάρχει σε όλο το ρομπότ.</p>'}`;
+  det.querySelector('.x').onclick=()=>{closeAll();drawList()};
+  det.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const x=b.dataset.r;setMode('size');pick(x,true)});
+}
+function pickG(g){
+  csel=null;cgrp=g;if(cf!=='all'){cf='all';drawSum()}drawList();
+  clearShow();setArm(g===5?REACH:FOLD);S.updateMatrixWorld(true);hlMeshes(m=>gOf(m)===g);aim(g);
+  const r=listEl.querySelector(`.grp[data-g="${g}"]`);if(r)r.scrollIntoView({block:'start',behavior:'smooth'});
+  det.className='det on';det.innerHTML=`<button class="x" aria-label="Κλείσιμο">×</button><h3>${g} · ${GN[g]}</h3><p class="def" style="margin:0">${C.filter(c=>c.g===g).length} εξαρτήματα. Πάτα έναν αριθμό πάνω στο ρομπότ ή μια γραμμή στη λίστα.</p>`;
+  det.querySelector('.x').onclick=()=>{closeAll();drawList()};
+}
+
 /* ---------- Σύμβολα πάνω στο ρομπότ (πόδι μπροστά δεξιά και χέρι) ---------- */
 const L1=legs[1],wp=o=>o.getWorldPosition(new THREE.Vector3()),mid=(a,b)=>wp(a).add(wp(b)).multiplyScalar(.5);
 const anc=(x,y,z)=>grp(trunk,[x,y,z]);const aTop=anc(0,-.095,.07);
@@ -371,11 +520,31 @@ const SYML=[['l0x','len',()=>wp(aTop),0,-14],['bx','hsx',()=>mid(legs[1].hip,leg
  ['lA1','lA1',()=>mid(a1,a2),-26,0],['lA2','au',()=>mid(a2,a3),0,16],['lA3','af',()=>mid(a3,a4),0,-16],['lA5','lA5',()=>mid(a5,a6),-16,-18],['lA6','lA6',()=>mid(a6,tip),18,-18]];
 const symsEl=document.getElementById('syms');
 const SL=SYML.map(([sy,id,at,dx,dy])=>{const b=document.createElement('button');b.className='sl';b.innerHTML=fs(sy);b.title=D.find(d=>d.id===id).n;b.onclick=()=>pick(id,true);symsEl.appendChild(b);return{b,id,at,dx,dy}});
-const symt=document.getElementById('symt');symt.onchange=()=>symsEl.style.display=symt.checked?'':'none';
-function placeSyms(){if(!symt.checked)return;const w=view.clientWidth,h=view.clientHeight;
-  SL.forEach(o=>{const p=o.at().project(cam);o.b.style.left=((p.x+1)/2*w+o.dx)+'px';o.b.style.top=((1-p.y)/2*h+o.dy)+'px';o.b.classList.toggle('on',o.id===sel)})}
+const symt=document.getElementById('symt'),numsEl=document.getElementById('nums');
+/* Αριθμοί: ένας κύκλος ανά ομάδα· πατώντας τον φαίνονται οι αριθμοί όλων των εξαρτημάτων της */
+const cen=m=>new THREE.Box3().setFromObject(m,true).getCenter(new THREE.Vector3());
+const NL=C.filter(c=>CM[c.id]).map(c=>{const b=document.createElement('button');b.className='nl';b.textContent=c.id;b.title=c.n;b.onclick=()=>pickC(c.id,true);numsEl.appendChild(b);return{b,c,at:()=>cen(CM[c.id][0])}});
+const gA=[anc(.12,-.096,.03),null,null,null,null,null,anc(-.02,-.096,-.045),anc(-.08,0,.103),anc(P.L/2+.004,0,.02)];
+const GBL=[0,1,2,3,4,5,6,7,8].map(g=>{const b=document.createElement('button');b.className='nl gb';b.textContent=g;b.title=GN[g];b.onclick=()=>pickG(g);numsEl.appendChild(b);
+  return{b,g,at:()=>g>=1&&g<=4?wp(legs[g-1].sh):g===5?wp(a3):wp(gA[g])}});
+symt.onchange=()=>placeSyms();
+function placeSyms(){const on=symt.checked;symsEl.style.display=on&&mode==='size'?'':'none';numsEl.style.display=on&&mode==='comp'?'':'none';if(!on)return;
+  const w=view.clientWidth,h=view.clientHeight,put=(b,p,dx=0,dy=0)=>{b.style.left=((p.x+1)/2*w+dx)+'px';b.style.top=((1-p.y)/2*h+dy)+'px'};
+  if(mode==='size'){SL.forEach(o=>{put(o.b,o.at().project(cam),o.dx,o.dy);o.b.classList.toggle('on',o.id===sel)});return}
+  NL.forEach(o=>{const vis=o.c.g===cgrp;o.b.style.display=vis?'':'none';if(vis){put(o.b,o.at().project(cam));o.b.classList.toggle('on',o.c.id===csel)}});
+  GBL.forEach(o=>{const vis=o.g!==cgrp;o.b.style.display=vis?'':'none';if(vis)put(o.b,o.at().project(cam))});
+}
 document.getElementById('rules').onclick=()=>{sel=null;clearShow();setArm(FOLD);drawList();det.className='det on';det.innerHTML=`<button class="x" aria-label="Κλείσιμο">×</button>
 <h3>Σύμβαση ονομάτων</h3><p class="def">Πρόταση ARIA, έκδοση 0.1. Δεν έχει συμφωνηθεί ακόμη.</p>
+<h4>Αριθμοί εξαρτημάτων</h4>
+<table class="rt"><tr><th>Κανόνας</th><th>Τι λέει</th></tr>
+<tr><td>Πρώτο νούμερο</td><td>Η ομάδα: 0 σώμα · 1 πόδι μπροστά αριστερό · 2 μπροστά δεξί · 3 πίσω αριστερό · 4 πίσω δεξί · 5 χέρι · 6 ενέργεια · 7 υπολογιστές και επικοινωνία · 8 αισθητήρες · 9 καλωδίωση</td></tr>
+<tr><td>Δεύτερο νούμερο</td><td>Μετράει μέσα στην ομάδα. Στα πόδια και στο χέρι μετράει από το σώμα προς τα έξω.</td></tr>
+<tr><td>Ίδιο εξάρτημα, άλλο πόδι</td><td>Ίδιο δεύτερο νούμερο: 1.7, 2.7, 3.7 και 4.7 είναι οι τέσσερις κνήμες.</td></tr>
+<tr><td>Σειρά ποδιών</td><td>Πρώτα τα μπροστινά, μετά τα πίσω. Σε κάθε ζευγάρι πρώτα το αριστερό, γιατί ο άξονας y δείχνει αριστερά.</td></tr>
+<tr><td>Τελεία</td><td>Χωρίζει ομάδα και αριθμό. Το 5.10 διαβάζεται «πέντε-δέκα» και είναι άλλο από το 5.1.</td></tr></table>
+<h4>Σύμβολα για τα μεγέθη</h4>
+<p class="def" style="margin:0 0 4px">Τα l, q, m μετράνε μόνο τα κομμάτια που κινούνται, από το 0 ως το 4. Γι' αυτό η κνήμη είναι το εξάρτημα 1.7, αλλά το μήκος της είναι l<sub>3</sub>. Αυτό θέλει συμφωνία.</p>
 <table class="rt"><tr><th>Κανόνας</th><th>Τι λέει</th></tr>
 <tr><td>Αρίθμηση</td><td>Από το σώμα προς τα έξω. Το σώμα είναι το κομμάτι 0.</td></tr>
 <tr><td>Αρθρώσεις</td><td>Η άρθρωση i ενώνει το κομμάτι i−1 με το κομμάτι i.</td></tr>
@@ -397,7 +566,10 @@ cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 cv.addEventListener('pointerup',e=>{
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
   const r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
-  const h=ray.intersectObjects(meshes,false)[0];if(h&&TAG2ROW[h.object.userData.tag])pick(TAG2ROW[h.object.userData.tag],true);
+  const hits=ray.intersectObjects(meshes,false);let h=hits[0];if(!h)return;
+  if(mode==='comp'){if(cgrp!==null){const inG=hits.find(x=>gOf(x.object)===cgrp);if(inG)h=inG} /* μέσα στο σώμα: προτιμά ό,τι είναι φωτισμένο */
+    if(h.object.userData.cid)pickC(h.object.userData.cid,true)}
+  else if(TAG2ROW[h.object.userData.tag])pick(TAG2ROW[h.object.userData.tag],true);
 });
 
 /* ---------- Σχεδίαση ---------- */
@@ -409,8 +581,8 @@ const v=new THREE.Vector3();
   if(label){v.copy(labelPos).project(cam);label.style.left=((v.x+1)/2*view.clientWidth)+'px';label.style.top=((1-v.y)/2*view.clientHeight-16)+'px'}
   requestAnimationFrame(loop);
 })();
-drawSum();drawList();
-window.ARIA_CHECK={MS,REACH:REACHV,TOTAL,legParts,skel,armM,elecM,top:topMesh.userData.tag,count:n,rows:D.length};
+drawTabs();drawSum();drawList();
+window.ARIA_CHECK={comps:C.length,inSim:nIn,no3D:C.filter(c=>!CM[c.id]).map(c=>c.id),orphans:meshes.filter(m=>!m.userData.cid).map(m=>m.userData.tag),HT2,MS,REACH:REACHV,TOTAL,legParts,skel,armM,elecM,top:topMesh.userData.tag,count:n,rows:D.length};
 </script>
 </body>
 </html>
